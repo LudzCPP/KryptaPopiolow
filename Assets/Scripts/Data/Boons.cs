@@ -16,7 +16,7 @@ namespace Krypta
         {
             var parts = new List<string>();
             foreach (var m in mods) parts.Add(StatInfo.Text(m.Item1, m.Item2 * power));
-            if (perk != Perk.Count) parts.Add(perkText.Replace("{0}", Mathf.RoundToInt(perkValue * power * (percent ? 100 : 1)).ToString()));
+            if (perk != Perk.Count) parts.Add(Lang.T(perkText).Replace("{0}", Mathf.RoundToInt(perkValue * power * (percent ? 100 : 1)).ToString()));
             return string.Join("\n", parts);
         }
     }

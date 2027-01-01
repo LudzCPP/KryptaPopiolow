@@ -60,7 +60,7 @@ namespace Krypta
         }
         static Text Label(Transform parent, string text, int size, Color c, Vector2 anchor, Vector2 pos, Vector2 box, TextAnchor align, bool title = false)
         {
-            var r = Rect("Tekst", parent); Put(r, anchor, pos, box); var t = r.gameObject.AddComponent<Text>(); t.font = title ? Art.Title : Art.Body; t.fontSize = size; t.color = c; t.alignment = align; t.text = text; t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 0.95f;
+            var r = Rect("Tekst", parent); Put(r, anchor, pos, box); var t = r.gameObject.AddComponent<Text>(); t.font = title ? Art.Title : Art.Body; t.fontSize = size; t.color = c; t.alignment = align; t.text = Lang.T(text); t.raycastTarget = false; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow; t.lineSpacing = 0.95f;
             var s = r.gameObject.AddComponent<Shadow>(); s.effectColor = new Color(0.02f, 0.015f, 0.04f, 0.85f); s.effectDistance = new Vector2(2, -3); return t;
         }
         static RectTransform Panel(Transform parent, Vector2 anchor, Vector2 pos, Vector2 size, Color? edge = null, float alpha = 0.94f)
@@ -74,7 +74,7 @@ namespace Krypta
             if (!string.IsNullOrEmpty(text)) { var t = Label(i.transform, text, font, Paper, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, TextAnchor.MiddleCenter, true); Stretch(t.rectTransform); }
             return b;
         }
-        static void Set(Text t, string s) { if (t.text != s) t.text = s; }
+        static void Set(Text t, string s) { s = Lang.T(s); if (t.text != s) t.text = s; }
 
         // ---------- HUD ----------
         void BuildHud()
@@ -134,10 +134,10 @@ namespace Krypta
             Set(stepText, Balance.ActName[r.act]); for (int i = 0; i < steps.Count; i++) steps[i].color = i < r.step ? Gold : i == r.step ? Color.white : new Color(0.6f, 0.57f, 0.52f, 0.5f);
             Enemy boss = null; foreach (var e in g.Enemies) if (e.Def.boss && e.Alive) boss = e; bossRoot.gameObject.SetActive(boss != null); goalText.gameObject.SetActive(boss == null); Set(goalText, g.Goal());
             if (boss != null) { Set(bossName, boss.Def.name); bossFill.fillAmount = boss.Hp / boss.MaxHp; bossGhost.fillAmount = boss.ShownHp / boss.MaxHp; }
-            comboRoot.gameObject.SetActive(p.Combo >= 3); if (p.Combo >= 3) { Set(comboText, "Seria " + p.Combo); comboText.color = Color.Lerp(Dim, Gold, p.ComboLeft / 1.5f); comboRoot.localScale = Vector3.one * (1 + 0.18f * Mathf.Clamp01((p.ComboLeft - 2.35f) * 4)); }
+            comboRoot.gameObject.SetActive(p.Combo >= 3); if (p.Combo >= 3) { Set(comboText, Lang.F("Seria {0}", p.Combo.ToString())); comboText.color = Color.Lerp(Dim, Gold, p.ComboLeft / 1.5f); comboRoot.localScale = Vector3.one * (1 + 0.18f * Mathf.Clamp01((p.ComboLeft - 2.35f) * 4)); }
             Show(dash, p.Dashes > 0 ? 0 : 1 - p.DashReady / p.DashCd, p.MaxDashes > 1 ? p.Dashes.ToString() : "", P.Colors[P.IceHot]); Show(skill, p.SkillReady / p.SkillCd, "", P.Colors[P.FireHot]); Show(spell, p.SpellReady / p.SpellCd, "", P.Colors[p.Spell.color]);
             spell.r.gameObject.SetActive(p.Spell.kind != SpellKind.None); Show(ult, 1 - p.Rage / 100, "", P.Colors[P.Fire]); Show(potion, r.potions > 0 ? 0 : 1, r.potions.ToString(), P.Colors[P.BloodHot]);
-            var near = g.Near; bool use = near != null && g.State == State.Playing; if (useRoot.gameObject.activeSelf != use) useRoot.gameObject.SetActive(use); if (use) Set(useText, near.label + (near.price > 0 ? "  " + near.price + " zł." : ""));
+            var near = g.Near; bool use = near != null && g.State == State.Playing; if (useRoot.gameObject.activeSelf != use) useRoot.gameObject.SetActive(use); if (use) Set(useText, Lang.T(near.label) + (near.price > 0 ? "  " + Lang.F("{0} zł.", near.price.ToString()) : ""));
         }
         void Show(Slot s, float cool, string count, Color ready) { cool = Mathf.Clamp01(cool); s.cool.fillAmount = cool; s.icon.color = cool <= 0.001f ? ready : new Color(0.6f, 0.57f, 0.55f, 0.8f); s.ring.color = cool <= 0.001f ? Gold : Line; Set(s.count, count); }
 
@@ -147,7 +147,7 @@ namespace Krypta
         {
             if (nums.Count > 34) { freeNums.Push(nums[0]); nums[0].t.gameObject.SetActive(false); nums.RemoveAt(0); }
             Num n; if (freeNums.Count > 0) n = freeNums.Pop(); else { n = new Num { t = Label(world, "", 44, c, Vector2.zero, Vector2.zero, new Vector2(300, 70), TextAnchor.MiddleCenter, false) }; n.t.rectTransform.pivot = new Vector2(0.5f, 0.5f); }
-            n.t.gameObject.SetActive(true); n.t.text = text; n.t.color = c; n.pos = p; n.age = 0; n.size = size; n.drift = new Vector2(UnityEngine.Random.Range(-50, 50), 120); nums.Add(n); Place(n);
+            n.t.gameObject.SetActive(true); n.t.text = Lang.T(text); n.t.color = c; n.pos = p; n.age = 0; n.size = size; n.drift = new Vector2(UnityEngine.Random.Range(-50, 50), 120); nums.Add(n); Place(n);
         }
         void Place(Num n) { if (Project(n.pos, out var at)) n.t.rectTransform.anchoredPosition = at + n.drift * (n.age * (1.6f - n.age)); float pop = n.age < 0.1f ? 0.6f + n.age * 7f : Mathf.Lerp(1.3f, 1f, (n.age - 0.1f) * 6); n.t.rectTransform.localScale = Vector3.one * (n.size * pop); var c = n.t.color; c.a = Mathf.Clamp01((0.75f - n.age) * 4); n.t.color = c; }
         void Numbers(float dt) { for (int i = nums.Count - 1; i >= 0; i--) { var n = nums[i]; n.age += dt; if (n.age > 0.75f) { n.t.gameObject.SetActive(false); freeNums.Push(n); nums.RemoveAt(i); } else Place(n); } }
@@ -160,7 +160,7 @@ namespace Krypta
                 if (e.Def.boss || !e.Hittable || e.BarTime <= 0 && !e.Elite || !Project(e.Pos + Vector3.up * (2.05f * e.Def.scale * (e.Elite ? 1.2f : 1)), out var at)) continue;
                 if (k == bars.Count) { var b = new Bar(); b.back = Img(world, "solid", new Color(0.03f, 0.02f, 0.05f, 0.85f), Vector2.zero, Vector2.zero, new Vector2(104, 14)); b.r = b.back.rectTransform; b.r.pivot = new Vector2(0.5f, 0.5f); b.back.preserveAspect = false; b.ghost = Fill(b.r, P.FromHex("F4D9A0"), 2); b.fill = Fill(b.r, P.FromHex("D8324A"), 2); b.name = Label(b.r, "", 28, Paper, new Vector2(0.5f, 1), new Vector2(0, 38), new Vector2(420, 34), TextAnchor.MiddleCenter); bars.Add(b); }
                 var u = bars[k++]; if (!u.r.gameObject.activeSelf) u.r.gameObject.SetActive(true); u.r.anchoredPosition = at; u.r.sizeDelta = e.Elite ? new Vector2(170, 18) : new Vector2(96, 13); u.fill.fillAmount = e.Hp / e.MaxHp; u.ghost.fillAmount = e.ShownHp / e.MaxHp;
-                Set(u.name, e.Elite ? Affixes.Name[(int)e.Affix] + " " + e.Def.name.ToLower() : ""); if (e.Elite) u.name.color = P.Colors[Affixes.Color[(int)e.Affix]];
+                Set(u.name, e.Elite ? Lang.T(Affixes.Name[(int)e.Affix]) + " " + Lang.T(e.Def.name).ToLower() : ""); if (e.Elite) u.name.color = P.Colors[Affixes.Color[(int)e.Affix]];
             }
             for (; k < bars.Count; k++) if (bars[k].r.gameObject.activeSelf) bars[k].r.gameObject.SetActive(false);
         }
@@ -178,18 +178,19 @@ namespace Krypta
                 // Napis zawsze mieści się na ekranie i nie wchodzi pod paski u góry.
                 float cw = Screen.width / canvas.scaleFactor, ch = Screen.height / canvas.scaleFactor; at.x = Mathf.Clamp(at.x, 260, cw - 260); at.y = Mathf.Min(at.y, ch - (at.x < cw * 0.28f ? 250 : 215));
                 if (k == tags.Count) { var t = new Tag(); t.back = Img(world, "circle", new Color(0.05f, 0.04f, 0.08f, 0.82f), Vector2.zero, Vector2.zero, new Vector2(92, 92)); t.r = t.back.rectTransform; t.r.pivot = new Vector2(0.5f, 0.5f); t.icon = Img(t.r, "orb", Color.white, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(58, 58)); t.caption = Label(t.r, "", 32, Paper, new Vector2(0.5f, 0), new Vector2(0, -44), new Vector2(275, 42), TextAnchor.UpperCenter); t.price = Label(t.r, "", 34, Gold, new Vector2(0.5f, 1), new Vector2(0, 42), new Vector2(240, 42), TextAnchor.MiddleCenter); tags.Add(t); }
-                var u = tags[k++]; if (!u.r.gameObject.activeSelf) u.r.gameObject.SetActive(true); u.r.anchoredPosition = at; var sp = Art.Icon(icon); if (u.icon.sprite != sp) u.icon.sprite = sp; u.icon.color = tint; Set(u.caption, caption); Set(u.price, price > 0 ? price + " zł." : ""); u.price.color = price > g.Run.gold ? P.Colors[P.Danger] : Gold;
+                var u = tags[k++]; if (!u.r.gameObject.activeSelf) u.r.gameObject.SetActive(true); u.r.anchoredPosition = at; var sp = Art.Icon(icon); if (u.icon.sprite != sp) u.icon.sprite = sp; u.icon.color = tint; Set(u.caption, caption); Set(u.price, price > 0 ? Lang.F("{0} zł.", price.ToString()) : ""); u.price.color = price > g.Run.gold ? P.Colors[P.Danger] : Gold;
             }
         }
 
         static void DoorText(DoorData d, out string icon, out string text)
         {
             switch ((RoomKind)d.kind) { case RoomKind.Shop: icon = "shop"; text = "Kupiec"; return; case RoomKind.Rest: icon = "rest"; text = "Ognisko"; return; case RoomKind.Altar: icon = "altar"; text = "Ołtarz krwi"; return; case RoomKind.Treasure: icon = "chest"; text = "Skarb"; return; case RoomKind.Boss: icon = "skull"; text = "Boss"; return; }
-            string pre = (RoomKind)d.kind == RoomKind.Elite ? "Elita: " : ""; switch ((Reward)d.reward) { case Reward.Boon: bool any = d.school >= (int)School.Count; icon = any ? "ult" : Boons.SchoolIcon[d.school]; text = pre + (any ? "Następny akt" : Boons.SchoolName[d.school]); break; case Reward.Gold: icon = "gold"; text = pre + "Złoto"; break; case Reward.Gear: icon = "armor"; text = pre + "Ekwipunek"; break; case Reward.Heart: icon = "heart"; text = pre + "Zdrowie"; break; case Reward.Spell: icon = "orb"; text = pre + "Zaklęcie"; break; case Reward.Souls: icon = "soul"; text = pre + "Dusze"; break; default: icon = "potion"; text = pre + "Mikstura"; break; }
+            switch ((Reward)d.reward) { case Reward.Boon: bool any = d.school >= (int)School.Count; icon = any ? "ult" : Boons.SchoolIcon[d.school]; text = any ? "Następny akt" : Boons.SchoolName[d.school]; break; case Reward.Gold: icon = "gold"; text = "Złoto"; break; case Reward.Gear: icon = "armor"; text = "Ekwipunek"; break; case Reward.Heart: icon = "heart"; text = "Zdrowie"; break; case Reward.Spell: icon = "orb"; text = "Zaklęcie"; break; case Reward.Souls: icon = "soul"; text = "Dusze"; break; default: icon = "potion"; text = "Mikstura"; break; }
+            if ((RoomKind)d.kind == RoomKind.Elite) text = Lang.F("Elita: {0}", Lang.T(text));
         }
 
-        public void Toast(string text, Color c) { toast.text = text; toast.color = c; toastT = 1.5f; }
-        public void Banner(string text, string sub) { banner.text = text; bannerSub.text = sub; bannerT = 2.6f; }
+        public void Toast(string text, Color c) { toast.text = Lang.T(text); toast.color = c; toastT = 1.5f; }
+        public void Banner(string text, string sub) { banner.text = Lang.T(text); bannerSub.text = Lang.T(sub); bannerT = 2.6f; }
         public void Fade() => fadeT = 0;
     }
 }

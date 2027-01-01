@@ -38,7 +38,7 @@ namespace Krypta
 
         void Rage()
         {
-            Enraged = true; token++; busy = 1.5f; dashT = 0; cd = 0.3f; Play(Pose.Cast, 0.7f); g.Fx.Ring(Pos, 7, P.Danger, 0.7f, 0.25f); g.Fx.Bits(Pos + Vector3.up, P.Danger, 40, 8, 0.8f, 0.2f); g.Cam.Shake(1f); Sfx.Play("roar"); g.Vibrate(80); g.Ui.Toast(Def.name + " wpada w szał!", P.Colors[P.Danger]);
+            Enraged = true; token++; busy = 1.5f; dashT = 0; cd = 0.3f; Play(Pose.Cast, 0.7f); g.Fx.Ring(Pos, 7, P.Danger, 0.7f, 0.25f); g.Fx.Bits(Pos + Vector3.up, P.Danger, 40, 8, 0.8f, 0.2f); g.Cam.Shake(1f); Sfx.Play("roar"); g.Vibrate(80); g.Ui.Toast(Lang.F("{0} wpada w szał!", Lang.T(Def.name)), P.Colors[P.Danger]);
             if (Dist(g.Player) < 5) g.Player.Knock = To(g.Player).normalized * 14;
         }
 

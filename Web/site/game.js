@@ -584,6 +584,20 @@ if(k.eKey.wasPressedThisFrame){K_InputHub.PressUse();}}
 (K_InputHub.Move=U.Vector2.ClampMagnitude(v,1));
 (K_InputHub.Attack=attack);}
 }
+class K_Lang{
+constructor(){}
+static get En(){return ((K_Save.Meta.lang===0)?(U.Application.systemLanguage!==27):(K_Save.Meta.lang===2));}
+static T(pl){let s;if((!(K_Lang.En)||$b.String_IsNullOrEmpty(pl))){return pl;}
+if((K_Lang.map===null)){(K_Lang.map=new Map());
+for(let i=0;(i<K_Lang.Pairs.length);(i=(i+2))){($b.set(K_Lang.map,K_Lang.Pairs[i],K_Lang.Pairs[(i+1)]));}}
+return ($b.Dictionary_TryGetValue(K_Lang.map,pl,{get v(){return s},set v($){s=$}})?s:pl);}
+static F(pl,a,b,c){return $b.String_Replace($b.String_Replace($b.String_Replace(K_Lang.T(pl),"{0}",a),"{1}",b),"{2}",c);}
+static Dec(s){return (K_Lang.En?$b.String_Replace(s,",","."):$b.String_Replace(s,".",","));}
+static Gear(name){let whole=K_Lang.T(name);
+if((!(K_Lang.En)||(whole!==name))){return whole;}
+let i=$b.String_IndexOf(name," ");
+return ((i<0)?name:(((K_Lang.T($b.String_Substring(name,0,i))??"")+" ")+(K_Lang.T($b.String_Substring(name,(i+1)))??"")));}
+}
 class K_MeshBuilder{
 constructor(){this.verts=[];this.normals=[];this.uvs=[];this.lit=[];this.glowTris=[];this.m=U.Matrix4x4.identity;this.glow=false;this.uv=new U.Vector2();}
 C(color){(this.uv=K_P.UV(color));
@@ -698,7 +712,7 @@ class K_DoorData{
 constructor(){this.kind=0;this.reward=0;this.school=0;}
 }
 class K_MetaData{
-constructor(){this.version=1;this.souls=0;this.weapon=0;this.curse=0;this.maxCurse=0;this.runs=0;this.wins=0;this.bestDepth=0;this.kills=0;this.quality=1;this.upgrades=Array.from({length:16},()=>0);this.weapons=Array.from({length:8},()=>false);this.music=0.7;this.sfx=0.9;this.shake=1;this.vibration=true;this.showFps=false;this.tutorialDone=false;}
+constructor(){this.version=1;this.souls=0;this.weapon=0;this.curse=0;this.maxCurse=0;this.runs=0;this.wins=0;this.bestDepth=0;this.kills=0;this.quality=1;this.lang=0;this.upgrades=Array.from({length:16},()=>0);this.weapons=Array.from({length:8},()=>false);this.music=0.7;this.sfx=0.9;this.shake=1;this.vibration=true;this.showFps=false;this.tutorialDone=false;}
 }
 class K_RunData{
 constructor(){this.active=false;this.seed=0;this.act=0;this.step=0;this.gold=0;this.potions=0;this.weapon=0;this.spell=0;this.rerolls=0;this.revives=0;this.kills=0;this.soulsEarned=0;this.curse=0;this.damageTaken=0;this.hp=0;this.rage=0;this.time=0;this.room=new K_DoorData();this.boons=[];this.gear=[];}
@@ -777,8 +791,8 @@ if(((K_Sfx.fade>=1)&&K_Sfx.musicB.isPlaying)){K_Sfx.musicB.Stop();}}
 }
 class K_Balance{
 constructor(){}
-static EnemyHp(depth,curse){return (((1+(0.13*depth))+((0.0105*depth)*depth))*(1+(0.12*curse)));}
-static EnemyDamage(depth,curse){return ((1+(0.065*depth))*(1+(0.1*curse)));}
+static EnemyHp(depth,curse){return (((1+(0.13*depth))+((0.0105*depth)*depth))*(1+(0.07*curse)));}
+static EnemyDamage(depth,curse){return ((1+(0.065*depth))*(1+(0.06*curse)));}
 static WaveBudget(depth){return (6+U.Mathf.RoundToInt((depth*0.5)));}
 static Waves(depth){return ((depth<1)?2:((depth<9)?3:4));}
 static GoldReward(depth){return (45+(depth*5));}
@@ -787,7 +801,7 @@ class K_BoonDef{
 constructor(){this.id=null;this.name=null;this.perkText=null;this.school=0;this.mods=null;this.perk=22;this.perkValue=0;this.percent=false;this.legendary=false;this.needs=22;}
 Describe(power){let parts=[];
 for(const m of this.mods){$b.List_Add(parts,K_StatInfo.Text(m[0],(m[1]*power)));}
-if((this.perk!==22)){$b.List_Add(parts,$b.String_Replace(this.perkText,"{0}",$b.Int32_ToString(U.Mathf.RoundToInt(((this.perkValue*power)*(this.percent?100:1))))));}
+if((this.perk!==22)){$b.List_Add(parts,$b.String_Replace(K_Lang.T(this.perkText),"{0}",$b.Int32_ToString(U.Mathf.RoundToInt(((this.perkValue*power)*(this.percent?100:1))))));}
 return $b.String_Join("\n",parts);}
 }
 class K_Boons{
@@ -836,15 +850,15 @@ constructor(){}
 class K_Loot{
 constructor(){}
 static PerkText(perk,v){let p=(U.Mathf.RoundToInt((v*100))+"%"),n=$b.Int32_ToString(U.Mathf.RoundToInt(v));
-switch(perk){case 14:{return (("Po otrzymaniu ciosu zadajesz wokół "+(n??""))+" obrażeń");}
-case 17:{return (("Tarcza "+(n??""))+" na początku pokoju");}
-case 9:{return (("Dobijasz zwykłych wrogów poniżej "+(p??""))+" zdrowia");}
-case 5:{return (("Zabicie wroga leczy "+($b.String_Replace($b.Single_ToString(v,"0.#"),".",",")??""))+" zdrowia");}
-case 18:{return "+10% obrażeń za każde 100 złota (do 40%)";}
-case 20:{return (("Zaklęcie uderza drugi raz z "+(p??""))+" mocy");}
-case 4:{return (("Zabici wrogowie wybuchają za "+(n??""))+" obrażeń");}
-case 19:{return "Mikstura napełnia pasek gniewu";}
-case 15:{return (("Gniew leczy "+(p??""))+" zdrowia");}
+switch(perk){case 14:{return K_Lang.F("Po otrzymaniu ciosu zadajesz wokół {0} obrażeń",n,"","");}
+case 17:{return K_Lang.F("Tarcza {0} na początku pokoju",n,"","");}
+case 9:{return K_Lang.F("Dobijasz zwykłych wrogów poniżej {0} zdrowia",p,"","");}
+case 5:{return K_Lang.F("Zabicie wroga leczy {0} zdrowia",K_Lang.Dec($b.Single_ToString(v,"0.#")),"","");}
+case 18:{return K_Lang.T("+10% obrażeń za każde 100 złota (do 40%)");}
+case 20:{return K_Lang.F("Zaklęcie uderza drugi raz z {0} mocy",p,"","");}
+case 4:{return K_Lang.F("Zabici wrogowie wybuchają za {0} obrażeń",n,"","");}
+case 19:{return K_Lang.T("Mikstura napełnia pasek gniewu");}
+case 15:{return K_Lang.F("Gniew leczy {0} zdrowia",p,"","");}
 default:{return "";}}}
 static Roll(rng,depth,luck,minRarity){let r=(($b.Random_NextDouble(rng)-(luck*0.4))-(depth*0.006));
 let rarity=U.Mathf.Max(minRarity,((r<0.05)?3:((r<0.22)?2:((r<0.55)?1:0))));
@@ -875,10 +889,10 @@ static Scrap(g){return (15+(g.rarity*15));}
 class K_StatInfo{
 constructor(){}
 static Flat(s){return ((((s===0)||(s===8))||(s===17))||(s===23));}
-static Text(s,v){if(K_StatInfo.Flat(s)){return ((("+"+U.Mathf.RoundToInt(v))+" ")+(K_StatInfo.Names[s]??""));}
+static Text(s,v){if(K_StatInfo.Flat(s)){return ((("+"+U.Mathf.RoundToInt(v))+" ")+(K_Lang.T(K_StatInfo.Names[s])??""));}
 let p=(v*100);
 let sign=(((s===9)||(s===10))?"":"+");
-return ((((sign??"")+((((p<9.95)&&(U.Mathf.Abs((p-U.Mathf.Round(p)))>0.05))?$b.String_Replace($b.Single_ToString(p,"0.#"),".",","):$b.Int32_ToString(U.Mathf.RoundToInt(p)))??""))+"% ")+(K_StatInfo.Names[s]??""));}
+return ((((sign??"")+((((p<9.95)&&(U.Mathf.Abs((p-U.Mathf.Round(p)))>0.05))?K_Lang.Dec($b.Single_ToString(p,"0.#")):$b.Int32_ToString(U.Mathf.RoundToInt(p)))??""))+"% ")+(K_Lang.T(K_StatInfo.Names[s])??""));}
 }
 class K_StatSheet{
 constructor(){this.stats=Array.from({length:24},()=>0);this.perks=Array.from({length:22},()=>0);}
@@ -1021,7 +1035,10 @@ Row("Ołtarz dusz",((r)=>(...a)=>r.ShowMeta(...a))(this),false);
 Row("Ustawienia",(()=>{this.ShowSettings(((r)=>(...a)=>r.ShowTitle(...a))(this));
 return;}),false);
 K_Ui.Img(r,"soul",K_P.Colors[54],K_Ui.LeftMid,new U.Vector2(116,(y-14)),new U.Vector2(50,50));
-K_Ui.Label(r,((((m.souls+" dusz     Wyprawy: ")+m.runs)+"     Zwycięstwa: ")+m.wins),36,K_Ui.Dim,K_Ui.LeftMid,new U.Vector2(180,(y-14)),new U.Vector2(900,50),2,false);}
+K_Ui.Label(r,K_Lang.F("{0} dusz     Wyprawy: {1}     Zwycięstwa: {2}",$b.Int32_ToString(m.souls),$b.Int32_ToString(m.runs),$b.Int32_ToString(m.wins)),36,K_Ui.Dim,K_Ui.LeftMid,new U.Vector2(180,(y-14)),new U.Vector2(900,50),2,false);}
+static CurseText(c){const Pct=(v)=>{return $b.Int32_ToString(U.Mathf.RoundToInt(((v*c)*100)));};
+if((c===0)){return K_Lang.F("Klątwa {0}: brak","0","","");}
+return K_Lang.F("Klątwa {0}: wrogowie +{1}, dusze +{2}%",$b.Int32_ToString(c),K_Lang.F("{0}% zdrowia i +{1}% obrażeń",Pct(0.07),Pct(0.06),""),Pct(0.15));}
 ShowWeapons(){let r=this.Open(((r)=>(...a)=>r.ShowTitle(...a))(this),0.72);
 K_Ui.Header(r,"Wybierz broń",null);
 this.Purse(r);
@@ -1033,12 +1050,12 @@ let c=K_Ui.Panel(r,K_Ui.Mid,new U.Vector2(((i-1.5)*440),34),new U.Vector2(420,64
 K_Ui.Img(c,("w_"+(w.id??"")),(own?K_Ui.Paper.$c():K_Ui.Dim.$c()),K_Ui.TopMid,new U.Vector2(0,(-34)),new U.Vector2(140,140));
 K_Ui.Label(c,w.name,34,(on?K_Ui.Gold.$c():K_Ui.Paper.$c()),K_Ui.TopMid,new U.Vector2(0,(-186)),new U.Vector2(390,50),3,true);
 K_Ui.Label(c,w.text,32,K_Ui.Paper,K_Ui.TopMid,new U.Vector2(0,(-246)),new U.Vector2(370,130),1,false);
-K_Ui.Label(c,(((K_Ui.C(w.skillName,K_P.Colors[35])??"")+"\n")+(w.skillText??"")),31,K_Ui.Dim,K_Ui.TopMid,new U.Vector2(0,(-384)),new U.Vector2(370,140),1,false);
+K_Ui.Label(c,(((K_Ui.C(K_Lang.T(w.skillName),K_P.Colors[35])??"")+"\n")+(K_Lang.T(w.skillText)??"")),31,K_Ui.Dim,K_Ui.TopMid,new U.Vector2(0,(-384)),new U.Vector2(370,140),1,false);
 if(on){K_Ui.Label(c,"Wybrana",38,K_Ui.Gold,K_Ui.BotMid,new U.Vector2(0,40),new U.Vector2(360,60),3,true);}else {if(own){K_Ui.Btn(c,"Wybierz",K_Ui.BotMid,new U.Vector2(0,26),new U.Vector2(340,90),(()=>{(m.weapon=k);
 K_Save.WriteMeta();
 this.g.PreviewWeapon();
 this.ShowWeapons();
-return;}),false,40,"click");}else {let b=K_Ui.Btn(c,(w.cost+" dusz"),K_Ui.BotMid,new U.Vector2(0,26),new U.Vector2(340,90),(()=>{(m.souls=(m.souls-w.cost));
+return;}),false,40,"click");}else {let b=K_Ui.Btn(c,K_Lang.F("{0} dusz",$b.Int32_ToString(w.cost),"",""),K_Ui.BotMid,new U.Vector2(0,26),new U.Vector2(340,90),(()=>{(m.souls=(m.souls-w.cost));
 (m.weapons[k]=true);
 (m.weapon=k);
 K_Save.WriteMeta();
@@ -1047,7 +1064,7 @@ K_Sfx.Play("boon",1,1,0.08);
 this.ShowWeapons();
 return;}),false,40,"click");
 (b.interactable=(m.souls>=w.cost));}}}
-if((m.maxCurse>0)){K_Ui.Label(r,(("Klątwa "+m.curse)+(((m.curse>0)?((((": wrogowie +"+(m.curse*12))+"% zdrowia, dusze +")+(m.curse*15))+"%"):": brak")??"")),34,K_Ui.Paper,K_Ui.BotMid,new U.Vector2((-520),58),new U.Vector2(560,50),3,false);
+if((m.maxCurse>0)){K_Ui.Label(r,K_Ui.CurseText(m.curse),34,K_Ui.Paper,K_Ui.BotMid,new U.Vector2((-520),58),new U.Vector2(560,50),3,false);
 K_Ui.Btn(r,"-",K_Ui.BotMid,new U.Vector2((-860),38),new U.Vector2(90,90),(()=>{(m.curse=U.Mathf.Max(0,(m.curse-1)));
 this.ShowWeapons();
 return;}),false,40,"click");
@@ -1069,9 +1086,9 @@ let price=u.Price(lv);
 let c=K_Ui.Panel(r,K_Ui.Mid,new U.Vector2((((i%4)-1.5)*440),((i<4)?150:(-190))),new U.Vector2(420,320),(max?K_Ui.Gold.$c():K_Ui.Line.$c()),0.94);
 K_Ui.Img(c,u.icon,(max?K_Ui.Gold.$c():K_Ui.Paper.$c()),new U.Vector2(0,1),new U.Vector2(26,(-26)),new U.Vector2(84,84));
 K_Ui.Label(c,u.name,38,K_Ui.Paper,new U.Vector2(0,1),new U.Vector2(126,(-24)),new U.Vector2(280,48),2,true);
-K_Ui.Label(c,((("Poziom "+lv)+"/")+u.max),32,K_Ui.Dim,new U.Vector2(0,1),new U.Vector2(126,(-72)),new U.Vector2(280,40),2,false);
+K_Ui.Label(c,K_Lang.F("Poziom {0}/{1}",$b.Int32_ToString(lv),$b.Int32_ToString(u.max),""),32,K_Ui.Dim,new U.Vector2(0,1),new U.Vector2(126,(-72)),new U.Vector2(280,40),2,false);
 K_Ui.Label(c,u.text,33,K_Ui.Paper,K_Ui.TopMid,new U.Vector2(0,(-124)),new U.Vector2(370,80),3,false);
-let b=K_Ui.Btn(c,(max?"Maksimum":(price+" dusz")),K_Ui.BotMid,new U.Vector2(0,22),new U.Vector2(360,84),(()=>{(m.souls=(m.souls-price));
+let b=K_Ui.Btn(c,(max?"Maksimum":K_Lang.F("{0} dusz",$b.Int32_ToString(price),"","")),K_Ui.BotMid,new U.Vector2(0,22),new U.Vector2(360,84),(()=>{(m.souls=(m.souls-price));
 (m.upgrades[k]++);
 K_Save.WriteMeta();
 K_Sfx.Play("boon",1,1,0.08);
@@ -1097,7 +1114,7 @@ const Pct=(v)=>{return (U.Mathf.RoundToInt((v*100))+"%");};
 const St=(v,d)=>{return U.Mathf.Clamp01((U.Mathf.Round(((v+d)*10))/10));};
 let r=this.Open(done,0.8);
 let m=K_Save.Meta;
-let c=K_Ui.Panel(r,K_Ui.Mid,U.Vector2.zero,new U.Vector2(1120,920),null,0.94);
+let c=K_Ui.Panel(r,K_Ui.Mid,U.Vector2.zero,new U.Vector2(1120,1024),null,0.94);
 K_Ui.Label(c,"Ustawienia",62,K_Ui.Gold,K_Ui.TopMid,new U.Vector2(0,(-26)),new U.Vector2(900,80),3,true);
 let y=(-128);
 Row("Muzyka",Pct(m.music),(()=>{(m.music=St(m.music,(-0.1)));
@@ -1118,6 +1135,9 @@ return;}));
 Row("Licznik klatek",(m.showFps?"Tak":"Nie"),(()=>{(m.showFps=false);
 return;}),(()=>{(m.showFps=true);
 return;}));
+Row("Język",(K_Lang.En?"English":"Polski"),(()=>{(m.lang=(K_Lang.En?1:2));
+return;}),(()=>{(m.lang=(K_Lang.En?1:2));
+return;}));
 K_Ui.Btn(c,"Gotowe",K_Ui.BotMid,new U.Vector2(0,28),new U.Vector2(420,104),done,true,40,"click");}
 Card(r,x,icon,tint,top,name,body,foot,act,h){let c=K_Ui.Panel(r,K_Ui.Mid,new U.Vector2(x,(-10)),new U.Vector2(520,h),tint,0.94);
 let b=c.gameObject.AddComponent(U.Button);
@@ -1136,14 +1156,14 @@ if((foot!==null)){K_Ui.Label(c,foot,32,K_Ui.Dim,K_Ui.BotMid,new U.Vector2(0,26),
 ShowBoons(offers,sc,min,source,price){this.g.Choice();
 let r=this.Open((()=>{this.g.Resume();
 return;}),0.72);
-K_Ui.Header(r,((sc===6)?"Wybierz dar":("Dar mocy: "+(K_Boons.SchoolName[sc]??""))),((price>0)?((("Cena: "+price)+" zł. Masz ")+this.g.Run.gold):null));
+K_Ui.Header(r,((sc===6)?"Wybierz dar":K_Lang.F("Dar mocy: {0}",K_Lang.T(K_Boons.SchoolName[sc]),"","")),((price>0)?K_Lang.F("Cena: {0} zł. Masz {1}",$b.Int32_ToString(price),$b.Int32_ToString(this.g.Run.gold),""):null));
 for(let i=0;(i<offers.length);(i++)){let o=offers[i].$c();
 let rc=K_Boons.RarityColor[o.rarity].$c();
-this.Card(r,((i-((offers.length-1)/2))*550),K_Boons.SchoolIcon[o.def.school],rc,(((K_Ui.C(K_Boons.SchoolName[o.def.school],K_P.Colors[K_Boons.SchoolColor[o.def.school]])??"")+"  ")+(K_Boons.RarityName[o.rarity]??"")),o.def.name,K_Boons.Text(o.def,o.power),((o.owned>0)?"Wzmacnia posiadany dar":"Nowy"),(()=>{this.g.TakeBoon(o,source,price);
+this.Card(r,((i-((offers.length-1)/2))*550),K_Boons.SchoolIcon[o.def.school],rc,(((K_Ui.C(K_Lang.T(K_Boons.SchoolName[o.def.school]),K_P.Colors[K_Boons.SchoolColor[o.def.school]])??"")+"  ")+(K_Lang.T(K_Boons.RarityName[o.rarity])??"")),o.def.name,K_Boons.Text(o.def,o.power),((o.owned>0)?"Wzmacnia posiadany dar":"Nowy"),(()=>{this.g.TakeBoon(o,source,price);
 return;}),600);}
 (this.Pick=((i)=>{this.g.TakeBoon(offers[U.Mathf.Clamp(i,0,(offers.length-1))],source,price);
 return;}));
-let b=K_Ui.Btn(r,(("Losuj ponownie ("+this.g.Run.rerolls)+")"),K_Ui.BotMid,new U.Vector2((-260),34),new U.Vector2(480,104),(()=>{(this.g.Run.rerolls--);
+let b=K_Ui.Btn(r,K_Lang.F("Losuj ponownie ({0})",$b.Int32_ToString(this.g.Run.rerolls),"",""),K_Ui.BotMid,new U.Vector2((-260),34),new U.Vector2(480,104),(()=>{(this.g.Run.rerolls--);
 this.g.OfferBoons(sc,min,source,price);
 return;}),false,38,"click");
 (b.interactable=(this.g.Run.rerolls>0));
@@ -1153,21 +1173,21 @@ ShowGear(gear,source){this.g.Choice();
 let r=this.Open((()=>{this.g.Resume();
 return;}),0.72);
 let old=$b.List_Find(this.g.Run.gear,((x)=>{return (x.slot===gear.slot);}));
-K_Ui.Header(r,K_Loot.SlotName[gear.slot],((source.price>0)?((("Cena: "+source.price)+" zł. Masz ")+this.g.Run.gold):null));
-this.Card(r,((old!==null)?(-290):0),K_Loot.SlotIcon[gear.slot],K_Boons.RarityColor[gear.rarity],("Znalezisko  "+(K_Boons.RarityName[gear.rarity]??"")),gear.name,K_Loot.Describe(gear),"Dotknij, aby założyć",(()=>{this.g.Equip(gear,source);
-return;}),600);
-if((old!==null)){this.Card(r,290,K_Loot.SlotIcon[old.slot],K_Boons.RarityColor[old.rarity],("Teraz nosisz  "+(K_Boons.RarityName[old.rarity]??"")),old.name,K_Loot.Describe(old),"Dotknij, aby zachować",(()=>{this.g.Resume();
-return;}),600);}
+K_Ui.Header(r,K_Loot.SlotName[gear.slot],((source.price>0)?K_Lang.F("Cena: {0} zł. Masz {1}",$b.Int32_ToString(source.price),$b.Int32_ToString(this.g.Run.gold),""):null));
+this.Card(r,((old!==null)?(-290):0),K_Loot.SlotIcon[gear.slot],K_Boons.RarityColor[gear.rarity],K_Lang.F("Znalezisko  {0}",K_Lang.T(K_Boons.RarityName[gear.rarity]),"",""),K_Lang.Gear(gear.name),K_Loot.Describe(gear),"Dotknij, aby założyć",(()=>{this.g.Equip(gear,source);
+return;}),690);
+if((old!==null)){this.Card(r,290,K_Loot.SlotIcon[old.slot],K_Boons.RarityColor[old.rarity],K_Lang.F("Teraz nosisz  {0}",K_Lang.T(K_Boons.RarityName[old.rarity]),"",""),K_Lang.Gear(old.name),K_Loot.Describe(old),"Dotknij, aby zachować",(()=>{this.g.Resume();
+return;}),690);}
 (this.Pick=((i)=>{this.g.Equip(gear,source);
 return;}));
 let shop=(source.price>0);
 K_Ui.Btn(r,(shop?"Kup i załóż":"Załóż"),K_Ui.BotMid,new U.Vector2((shop?(-230):(-460)),34),new U.Vector2(430,104),(()=>{this.g.Equip(gear,source);
 return;}),true,40,"click");
-if(!(shop)){K_Ui.Btn(r,(("Rozbij na "+K_Loot.Scrap(gear))+" złota"),K_Ui.BotMid,new U.Vector2(0,34),new U.Vector2(460,104),(()=>{this.g.Scrap(gear,source);
+if(!(shop)){K_Ui.Btn(r,K_Lang.F("Rozbij na {0} złota",$b.Int32_ToString(K_Loot.Scrap(gear)),"",""),K_Ui.BotMid,new U.Vector2(0,34),new U.Vector2(460,104),(()=>{this.g.Scrap(gear,source);
 return;}),false,36,"click");}
 K_Ui.Btn(r,"Zostaw",K_Ui.BotMid,new U.Vector2((shop?230:460),34),new U.Vector2(430,104),(()=>{this.g.Resume();
 return;}),false,40,"click");}
-ShowSpell(s,source){const D=(d)=>{return (((d.text??"")+"\n")+(K_Ui.C((("Odnowienie: "+($b.String_Replace($b.Single_ToString(d.cooldown,"0.#"),".",",")??""))+" s"),K_Ui.Dim)??""));};
+ShowSpell(s,source){const D=(d)=>{return (((K_Lang.T(d.text)??"")+"\n")+(K_Ui.C(K_Lang.F("Odnowienie: {0} s",K_Lang.Dec($b.Single_ToString(d.cooldown,"0.#")),"",""),K_Ui.Dim)??""));};
 this.g.Choice();
 let r=this.Open((()=>{this.g.Resume();
 return;}),0.72);
@@ -1200,7 +1220,7 @@ if(((d!==null)&&(b.id!=="t_dash"))){(b.power=(b.power+(d.legendary?0.5:1.2)));}
 pl.Refresh();
 this.g.Used(p);
 this.g.Resume();
-this.Toast(("Wzmocniono: "+((($t44)=>$t44==null||$t44.dead?null:$t44.name)(d)??"")),K_Ui.Gold);
+this.Toast(K_Lang.F("Wzmocniono: {0}",((d===null)?"":K_Lang.T(d.name)),"",""),K_Ui.Gold);
 return;}),brew=(()=>{(run.potions=(run.potions+2));
 this.g.Used(p);
 this.g.Resume();
@@ -1234,8 +1254,8 @@ this.g.Hazards.Drop(p.pos,2,(10+(this.g.Run.act*4)),6);
 this.g.Used(p);
 this.g.Resume();
 return;});
-this.Card(r,(-290),"altar",K_P.Colors[41],"Wielka ofiara","Pakt",(("Tracisz "+cost)+" zdrowia i wybierasz epicki dar"),null,blood,520);
-this.Card(r,290,"soul",K_P.Colors[54],"Mała ofiara","Danina",(((("Tracisz "+U.Mathf.RoundToInt((cost/2)))+" zdrowia i zyskujesz ")+(10+(this.g.Run.act*4)))+" dusz"),null,souls,520);
+this.Card(r,(-290),"altar",K_P.Colors[41],"Wielka ofiara","Pakt",K_Lang.F("Tracisz {0} zdrowia i wybierasz epicki dar",$b.Int32_ToString(cost),"",""),null,blood,520);
+this.Card(r,290,"soul",K_P.Colors[54],"Mała ofiara","Danina",K_Lang.F("Tracisz {0} zdrowia i zyskujesz {1} dusz",$b.Int32_ToString(U.Mathf.RoundToInt((cost/2))),$b.Int32_ToString((10+(this.g.Run.act*4))),""),null,souls,520);
 (this.Pick=((i)=>{if((pl.Hp>(cost*2))){blood();}else {this.g.Used(p);
 this.g.Resume();}
 return;}));
@@ -1249,12 +1269,12 @@ return;}),0.84);
 let run=this.g.Run;
 let pl=this.g.Player;
 K_Ui.Label(r,"Pauza",62,K_Ui.Gold,new U.Vector2(0,1),new U.Vector2(60,(-30)),new U.Vector2(500,80),2,true);
-let stats=(((((((("Obrażenia +"+U.Mathf.RoundToInt((pl.Stats.get_Stat(1)*100)))+"%     Krytyk ")+U.Mathf.RoundToInt((pl.Stats.get_Stat(4)*100)))+"%     Redukcja ")+U.Mathf.RoundToInt((pl.Stats.get_Stat(7)*100)))+"%     Szybkość ataku +")+U.Mathf.RoundToInt((pl.Stats.get_Stat(2)*100)))+"%");
+let stats=((K_Lang.F("Obrażenia +{0}%     Krytyk {1}%",$b.Int32_ToString(U.Mathf.RoundToInt((pl.Stats.get_Stat(1)*100))),$b.Int32_ToString(U.Mathf.RoundToInt((pl.Stats.get_Stat(4)*100))),"")??"")+(K_Lang.F("     Redukcja {0}%     Szybkość ataku +{1}%",$b.Int32_ToString(U.Mathf.RoundToInt((pl.Stats.get_Stat(7)*100))),$b.Int32_ToString(U.Mathf.RoundToInt((pl.Stats.get_Stat(2)*100))),"")??""));
 K_Ui.Label(r,stats,32,K_Ui.Paper,new U.Vector2(0,1),new U.Vector2(60,(-112)),new U.Vector2(1300,44),2,false);
 for(let i=0;(i<3);(i++)){let gr=$b.List_Find(run.gear,((x)=>{return (x.slot===i);}));
 let c=K_Ui.Panel(r,new U.Vector2(0,1),new U.Vector2((60+(i*450)),(-166)),new U.Vector2(436,246),((gr!==null)?K_Boons.RarityColor[gr.rarity].$c():K_Ui.Line.$c()),0.94);
 K_Ui.Img(c,K_Loot.SlotIcon[i],((gr!==null)?K_Boons.RarityColor[gr.rarity].$c():K_Ui.Dim.$c()),new U.Vector2(0,1),new U.Vector2(18,(-18)),new U.Vector2(60,60));
-K_Ui.Label(c,((gr!==null)?gr.name:((K_Loot.SlotName[i]??"")+": brak")),30,K_Ui.Paper,new U.Vector2(0,1),new U.Vector2(90,(-14)),new U.Vector2(330,70),2,false);
+K_Ui.Label(c,((gr!==null)?K_Lang.Gear(gr.name):K_Lang.F("{0}: brak",K_Lang.T(K_Loot.SlotName[i]),"","")),30,K_Ui.Paper,new U.Vector2(0,1),new U.Vector2(90,(-14)),new U.Vector2(330,70),2,false);
 if((gr!==null)){K_Ui.Label(c,K_Loot.Describe(gr),26,K_Ui.Dim,new U.Vector2(0,1),new U.Vector2(20,(-84)),new U.Vector2(404,156),0,false);}}
 let per=9;
 let pages=U.Mathf.Max(1,Math.trunc(((run.boons.length+9)-1)/9));
@@ -1265,9 +1285,9 @@ let d=K_Boons.Get(b.id);
 if((d===null)){continue;}
 let c=K_Ui.Panel(r,new U.Vector2(0,1),new U.Vector2((60+((i%3)*450)),((-424)-(Math.trunc(i/3)*178))),new U.Vector2(436,168),K_P.Colors[K_Boons.SchoolColor[d.school]],0.85);
 K_Ui.Img(c,K_Boons.SchoolIcon[d.school],K_P.Colors[K_Boons.SchoolColor[d.school]],new U.Vector2(0,1),new U.Vector2(16,(-14)),new U.Vector2(46,46));
-K_Ui.Label(c,((d.name??"")+(((b.count>1)?("  x"+b.count):"")??"")),32,K_Ui.Paper,new U.Vector2(0,1),new U.Vector2(72,(-14)),new U.Vector2(350,44),2,false);
+K_Ui.Label(c,((K_Lang.T(d.name)??"")+(((b.count>1)?("  x"+b.count):"")??"")),32,K_Ui.Paper,new U.Vector2(0,1),new U.Vector2(72,(-14)),new U.Vector2(350,44),2,false);
 K_Ui.Label(c,K_Boons.Text(d,b.power),26,K_Ui.Dim,new U.Vector2(0,1),new U.Vector2(18,(-66)),new U.Vector2(404,104),0,false);}
-if((pages>1)){K_Ui.Btn(r,((("Dary "+(this.page+1))+"/")+pages),U.Vector2.zero,new U.Vector2(60,18),new U.Vector2(436,84),(()=>{(this.page++);
+if((pages>1)){K_Ui.Btn(r,K_Lang.F("Dary {0}/{1}",$b.Int32_ToString((this.page+1)),$b.Int32_ToString(pages),""),U.Vector2.zero,new U.Vector2(60,18),new U.Vector2(436,84),(()=>{(this.page++);
 this.Pause();
 return;}),false,34,"click");}
 let a=new U.Vector2(1,0.5);
@@ -1289,7 +1309,7 @@ let r=this.Open((()=>{this.g.Fade(((r)=>(...a)=>r.ShowTitle(...a))(this.g));
 return;}),0.8);
 let run=this.g.Run;
 K_Ui.Label(r,(won?"ZWYCIĘSTWO":"POLEGŁEŚ"),120,(won?K_Ui.Gold.$c():K_P.Colors[40].$c()),K_Ui.Mid,new U.Vector2(0,340),new U.Vector2(1500,150),3,true);
-K_Ui.Label(r,(won?"Władca Popiołów upadł. Odblokowano wyższą klątwę.":(((((K_Balance.ActName[run.act]??"")+", pokój ")+(run.step+1))+" z ")+7)),42,K_Ui.Paper,K_Ui.Mid,new U.Vector2(0,240),new U.Vector2(1400,60),3,false);
+K_Ui.Label(r,(won?"Władca Popiołów upadł. Odblokowano wyższą klątwę.":K_Lang.F("{0}, pokój {1} z {2}",K_Lang.T(K_Balance.ActName[run.act]),$b.Int32_ToString((run.step+1)),$b.Int32_ToString(7))),42,K_Ui.Paper,K_Ui.Mid,new U.Vector2(0,240),new U.Vector2(1400,60),3,false);
 let t=U.Mathf.RoundToInt(run.time);
 let rows=[["Czas",((Math.trunc(t/60)+":")+($b.Int32_ToString((t%60),"00")??""))],["Pokonani wrogowie",$b.Int32_ToString(run.kills)],["Zebrane dary",$b.Int32_ToString(run.boons.length)],["Zdobyte dusze",("+"+run.soulsEarned)]];
 let c=K_Ui.Panel(r,K_Ui.Mid,new U.Vector2(0,10),new U.Vector2(860,340),null,0.94);
@@ -1307,7 +1327,9 @@ let ic=["spin","quake","dance","meteor"];
 (this.spell.icon.sprite=K_Art.Icon(this.g.Player.Spell.icon));
 (this.hpShown=(this.g.Player.Hp/this.g.Player.MaxHp));}
 RefreshSpell(){(this.spell.icon.sprite=K_Art.Icon(this.g.Player.Spell.icon));}
-Tutorial(){let tips=["Przesuń lewy kciuk, aby biec","Przytrzymaj duży przycisk, aby atakować","Zryw omija ciosy i przelatuje nad przepaścią","Czerwone pola na podłodze to zapowiedź ataku"];
+Tutorial(){let touch=["Przesuń lewy kciuk, aby biec","Przytrzymaj duży przycisk, aby atakować","Zryw omija ciosy i przelatuje nad przepaścią","Czerwone pola na podłodze to zapowiedź ataku"];
+let keys=["WASD lub strzałki: bieg","Przytrzymaj J: atak. K: umiejętność, L: zaklęcie","Spacja: zryw, omija ciosy i przepaście","Q: mikstura, E: użyj, I: gniew","Czerwone pola na podłodze to zapowiedź ataku"];
+let tips=(U.Application.isMobilePlatform?touch:keys);
 for(let i=0;(i<tips.length);(i++)){let s=tips[i];
 this.g.After((2.8+(i*3.2)),(()=>{this.Toast(s,K_Ui.Paper);
 (this.toastT=2.9);
@@ -1339,7 +1361,7 @@ let t=r.gameObject.AddComponent(U.Text);
 (t.fontSize=size);
 (t.color=c.$c());
 (t.alignment=align);
-(t.text=text);
+(t.text=K_Lang.T(text));
 (t.raycastTarget=false);
 (t.horizontalOverflow=0);
 (t.verticalOverflow=0);
@@ -1366,12 +1388,13 @@ let col=b.colors.$c();
 (col.disabledColor=new U.Color(0.55,0.55,0.55,0.7));
 (b.colors=col.$c());
 b.onClick.AddListener((()=>{K_Sfx.Play(sound,0.5,1,0.08);
-(($t45)=>$t45==null||$t45.dead?null:$t45())(act);
+(($t44)=>$t44==null||$t44.dead?null:$t44())(act);
 return;}));
 if(!($b.String_IsNullOrEmpty(text))){let t=K_Ui.Label(i.transform,text,font,K_Ui.Paper,new U.Vector2(0.5,0.5),U.Vector2.zero,U.Vector2.zero,3,true);
 K_Ui.Stretch(t.rectTransform);}
 return b;}
-static Set(t,s){if((t.text!==s)){(t.text=s);}}
+static Set(t,s){(s=K_Lang.T(s));
+if((t.text!==s)){(t.text=s);}}
 BuildHud(){let tl=new U.Vector2(0,1),tr=U.Vector2.one,br=new U.Vector2(1,0),tc=new U.Vector2(0.5,1),bl=U.Vector2.zero;
 let area=K_Ui.Rect("PoleJoysticka",this.hud);
 (area.anchorMin=U.Vector2.zero);
@@ -1513,7 +1536,7 @@ if((boss!==null)){K_Ui.Set(this.bossName,boss.Def.name);
 (this.bossFill.fillAmount=(boss.Hp/boss.MaxHp));
 (this.bossGhost.fillAmount=(boss.ShownHp/boss.MaxHp));}
 this.comboRoot.gameObject.SetActive((p.Combo>=3));
-if((p.Combo>=3)){K_Ui.Set(this.comboText,("Seria "+p.Combo));
+if((p.Combo>=3)){K_Ui.Set(this.comboText,K_Lang.F("Seria {0}",$b.Int32_ToString(p.Combo),"",""));
 (this.comboText.color=U.Color.Lerp(K_Ui.Dim,K_Ui.Gold,(p.ComboLeft/1.5)));
 (this.comboRoot.localScale=U.Vector3.op_Multiply(U.Vector3.one,(1+(0.18*U.Mathf.Clamp01(((p.ComboLeft-2.35)*4))))));}
 this.Show(this.dash,((p.Dashes>0)?0:(1-(p.DashReady/p.DashCd))),((p.MaxDashes>1)?$b.Int32_ToString(p.Dashes):""),K_P.Colors[37]);
@@ -1525,7 +1548,7 @@ this.Show(this.potion,((r.potions>0)?0:1),$b.Int32_ToString(r.potions),K_P.Color
 let near=this.g.Near;
 let use=((near!==null)&&(this.g.State===1));
 if((this.useRoot.gameObject.activeSelf!==use)){this.useRoot.gameObject.SetActive(use);}
-if(use){K_Ui.Set(this.useText,((near.label??"")+(((near.price>0)?(("  "+near.price)+" zł."):"")??"")));}}
+if(use){K_Ui.Set(this.useText,((K_Lang.T(near.label)??"")+(((near.price>0)?("  "+(K_Lang.F("{0} zł.",$b.Int32_ToString(near.price),"","")??"")):"")??"")));}}
 Show(s,cool,count,ready){(cool=U.Mathf.Clamp01(cool));
 (s.cool.fillAmount=cool);
 (s.icon.color=((cool<=0.001)?ready.$c():new U.Color(0.6,0.57,0.55,0.8)));
@@ -1538,10 +1561,10 @@ Number(p,text,c,size){if((this.nums.length>34)){$b.Stack_Push(this.freeNums,this
 this.nums[0].t.gameObject.SetActive(false);
 $b.List_RemoveAt(this.nums,0);}
 let n=null;
-if((this.freeNums.length>0)){(n=$b.Stack_Pop(this.freeNums));}else {(n=(()=>{const $o46=new K_Ui_Num();($o46.t=K_Ui.Label(this.world,"",44,c,U.Vector2.zero,U.Vector2.zero,new U.Vector2(300,70),3,false));return $o46})());
+if((this.freeNums.length>0)){(n=$b.Stack_Pop(this.freeNums));}else {(n=(()=>{const $o45=new K_Ui_Num();($o45.t=K_Ui.Label(this.world,"",44,c,U.Vector2.zero,U.Vector2.zero,new U.Vector2(300,70),3,false));return $o45})());
 (n.t.rectTransform.pivot=new U.Vector2(0.5,0.5));}
 n.t.gameObject.SetActive(true);
-(n.t.text=text);
+(n.t.text=K_Lang.T(text));
 (n.t.color=c.$c());
 (n.pos=p.$c());
 (n.age=0);
@@ -1577,7 +1600,7 @@ if(!(u.r.gameObject.activeSelf)){u.r.gameObject.SetActive(true);}
 (u.r.sizeDelta=(e.Elite?new U.Vector2(170,18):new U.Vector2(96,13)));
 (u.fill.fillAmount=(e.Hp/e.MaxHp));
 (u.ghost.fillAmount=(e.ShownHp/e.MaxHp));
-K_Ui.Set(u.name,(e.Elite?(((K_Affixes.Name[e.Affix]??"")+" ")+($b.String_ToLower(e.Def.name)??"")):""));
+K_Ui.Set(u.name,(e.Elite?(((K_Lang.T(K_Affixes.Name[e.Affix])??"")+" ")+($b.String_ToLower(K_Lang.T(e.Def.name))??"")):""));
 if(e.Elite){(u.name.color=K_P.Colors[K_Affixes.Color[e.Affix]].$c());}}
 for(;(k<this.bars.length);(k++)){if(this.bars[k].r.gameObject.activeSelf){this.bars[k].r.gameObject.SetActive(false);}}}
 Tags(){let icon,text;const Put=(pos,icon,tint,caption,price)=>{let at;if(!(this.Project(pos,{get v(){return at},set v($){at=$}}))){return;}
@@ -1599,7 +1622,7 @@ let sp=K_Art.Icon(icon);
 if(!$eq(u.icon.sprite,sp)){(u.icon.sprite=sp);}
 (u.icon.color=tint.$c());
 K_Ui.Set(u.caption,caption);
-K_Ui.Set(u.price,((price>0)?(price+" zł."):""));
+K_Ui.Set(u.price,((price>0)?K_Lang.F("{0} zł.",$b.Int32_ToString(price),"",""):""));
 (u.price.color=((price>this.g.Run.gold)?K_P.Colors[46].$c():K_Ui.Gold.$c()));
 return;};
 let k=0;
@@ -1623,34 +1646,34 @@ return;}
 case 6:{(icon.v="skull");
 (text.v="Boss");
 return;}}
-let pre=((d.kind===1)?"Elita: ":"");
 switch(d.reward){case 1:{let any=(d.school>=6);
 (icon.v=(any?"ult":K_Boons.SchoolIcon[d.school]));
-(text.v=((pre??"")+((any?"Następny akt":K_Boons.SchoolName[d.school])??"")));
+(text.v=(any?"Następny akt":K_Boons.SchoolName[d.school]));
 break;}
 case 2:{(icon.v="gold");
-(text.v=((pre??"")+"Złoto"));
+(text.v="Złoto");
 break;}
 case 3:{(icon.v="armor");
-(text.v=((pre??"")+"Ekwipunek"));
+(text.v="Ekwipunek");
 break;}
 case 4:{(icon.v="heart");
-(text.v=((pre??"")+"Zdrowie"));
+(text.v="Zdrowie");
 break;}
 case 5:{(icon.v="orb");
-(text.v=((pre??"")+"Zaklęcie"));
+(text.v="Zaklęcie");
 break;}
 case 6:{(icon.v="soul");
-(text.v=((pre??"")+"Dusze"));
+(text.v="Dusze");
 break;}
 default:{(icon.v="potion");
-(text.v=((pre??"")+"Mikstura"));
-break;}}}
-Toast(text,c){(this.toast.text=text);
+(text.v="Mikstura");
+break;}}
+if((d.kind===1)){(text.v=K_Lang.F("Elita: {0}",K_Lang.T(text.v),"",""));}}
+Toast(text,c){(this.toast.text=K_Lang.T(text));
 (this.toast.color=c.$c());
 (this.toastT=1.5);}
-Banner(text,sub){(this.banner.text=text);
-(this.bannerSub.text=sub);
+Banner(text,sub){(this.banner.text=K_Lang.T(text));
+(this.bannerSub.text=K_Lang.T(sub));
 (this.bannerT=2.6);}
 Fade(){(this.fadeT=0);}
 }
@@ -1699,11 +1722,11 @@ Disc(){return this.Decal("dysk",((b)=>{b.C(45).Arc(0,1,360,28);
 return;}));}
 Strip(){return this.Decal("pas",((b)=>{b.C(45).FlatRect(1,0,1);
 return;}));}
-Circle(p,radius,delay,owner,fire,color,friendly){let o=(()=>{const $o47=new K_Omen();($o47.pos=p.$c());($o47.radius=radius);($o47.delay=delay);($o47.fire=fire);($o47.owner=owner);($o47.color=color);($o47.friendly=friendly);($o47.back=this.Disc());($o47.fill=this.Disc());return $o47})();
+Circle(p,radius,delay,owner,fire,color,friendly){let o=(()=>{const $o46=new K_Omen();($o46.pos=p.$c());($o46.radius=radius);($o46.delay=delay);($o46.fire=fire);($o46.owner=owner);($o46.color=color);($o46.friendly=friendly);($o46.back=this.Disc());($o46.fill=this.Disc());return $o46})();
 this.Place(o);
 $b.List_Add(this.Omens,o);
 return o;}
-Line(p,dir,width,length,delay,owner,fire,color){let o=(()=>{const $o48=new K_Omen();($o48.line=true);($o48.pos=p.$c());($o48.dir=dir.$c());($o48.width=width);($o48.length=length);($o48.delay=delay);($o48.fire=fire);($o48.owner=owner);($o48.color=color);($o48.back=this.Strip());($o48.fill=this.Strip());return $o48})();
+Line(p,dir,width,length,delay,owner,fire,color){let o=(()=>{const $o47=new K_Omen();($o47.line=true);($o47.pos=p.$c());($o47.dir=dir.$c());($o47.width=width);($o47.length=length);($o47.delay=delay);($o47.fire=fire);($o47.owner=owner);($o47.color=color);($o47.back=this.Strip());($o47.fill=this.Strip());return $o47})();
 this.Place(o);
 $b.List_Add(this.Omens,o);
 return o;}
@@ -1723,14 +1746,14 @@ Shoot(p,dir,speed,damage,friendly,color,owner,radius,life,kind){let key=(("pocis
 let view=this.Take(key,(()=>{return K_Art.Part(key,this.root,K_Art.Mesh(key,((b)=>{b.Glow(true).C(color).At(0,0,0,90,0,0).Prism(0,(-0.1),0,6,0,0.16,0.36,0).Prism(0,0.15,0,6,0.16,0.02,0.14,0).C(45).Prism(0,0.1,0,5,0.07,0.09,0.18,0);
 return;})),U.Vector3.zero,false).transform;}));
 (view.localScale=U.Vector3.op_Multiply(U.Vector3.one,(radius/0.2)));
-let s=(()=>{const $o49=new K_Shot();($o49.pos=U.Vector3.op_Addition(p,U.Vector3.op_Multiply(U.Vector3.up,0.8)));($o49.vel=U.Vector3.op_Multiply(dir.normalized,speed));($o49.radius=radius);($o49.damage=damage);($o49.friendly=friendly);($o49.color=color);($o49.owner=owner);($o49.life=life);($o49.kind=kind);($o49.view=view);($o49.knock=2);return $o49})();
+let s=(()=>{const $o48=new K_Shot();($o48.pos=U.Vector3.op_Addition(p,U.Vector3.op_Multiply(U.Vector3.up,0.8)));($o48.vel=U.Vector3.op_Multiply(dir.normalized,speed));($o48.radius=radius);($o48.damage=damage);($o48.friendly=friendly);($o48.color=color);($o48.owner=owner);($o48.life=life);($o48.kind=kind);($o48.view=view);($o48.knock=2);return $o48})();
 (view.position=s.pos.$c());
 (view.rotation=U.Quaternion.LookRotation(dir));
 $b.List_Add(this.Shots,s);
 return s;}
 Pool(p,radius,life,dps,friendly,color){if((this.Grounds.length>26)){this.Give(this.Grounds[0].view.transform);
 $b.List_RemoveAt(this.Grounds,0);}
-let gr=(()=>{const $o50=new K_Ground();($o50.pos=p.$c());($o50.radius=radius);($o50.life=life);($o50.dps=dps);($o50.friendly=friendly);($o50.color=color);($o50.view=this.Disc());return $o50})();
+let gr=(()=>{const $o49=new K_Ground();($o49.pos=p.$c());($o49.radius=radius);($o49.life=life);($o49.dps=dps);($o49.friendly=friendly);($o49.color=color);($o49.view=this.Disc());return $o49})();
 (gr.view.transform.position=U.Vector3.op_Addition(p,U.Vector3.op_Multiply(U.Vector3.up,0.05)));
 (gr.view.transform.rotation=U.Quaternion.identity);
 (gr.view.transform.localScale=U.Vector3.op_Multiply(U.Vector3.one,radius));
@@ -1742,7 +1765,7 @@ let key=((kind===0)?"moneta":((kind===1)?"serce":"dusza"));
 let view=this.Take(key,(()=>{return K_Art.Part(key,this.root,K_Art.Mesh(key,((b)=>{if((kind===0)){b.C(7).At(0,0,0,90,0,0).Prism(0,0,0,8,0.13,0.13,0.05,0);}else {b.Glow(true).C(((kind===1)?41:54)).Ball(0,0,0,((kind===1)?0.16:0.12),6,1.3);}
 return;})),U.Vector3.zero,false).transform;}));
 let d=U.Random.insideUnitCircle;
-$b.List_Add(this.Coins,(()=>{const $o51=new K_Coin();($o51.pos=U.Vector3.op_Addition(p,U.Vector3.op_Multiply(U.Vector3.up,0.5)));($o51.vel=new U.Vector3((d.x*3),U.Random.Range(3,5),(d.y*3)));($o51.kind=kind);($o51.amount=part);($o51.view=view);return $o51})());}}
+$b.List_Add(this.Coins,(()=>{const $o50=new K_Coin();($o50.pos=U.Vector3.op_Addition(p,U.Vector3.op_Multiply(U.Vector3.up,0.5)));($o50.vel=new U.Vector3((d.x*3),U.Random.Range(3,5),(d.y*3)));($o50.kind=kind);($o50.amount=part);($o50.view=view);return $o50})());}}
 Tick(dt){let pl=this.g.Player;
 for(let i=(this.Omens.length-1);(i>=0);(i--)){let o=this.Omens[i];
 if((o===null)){continue;}
@@ -1754,7 +1777,7 @@ continue;}
 $b.List_RemoveAt(this.Omens,i);
 this.Give(o.back.transform);
 this.Give(o.fill.transform);
-if(!(dead)){(($t52)=>$t52==null||$t52.dead?null:$t52())(o.fire);}}
+if(!(dead)){(($t51)=>$t51==null||$t51.dead?null:$t51())(o.fire);}}
 for(let i=(this.Shots.length-1);(i>=0);(i--)){if((i>=this.Shots.length)){continue;}
 let s=this.Shots[i];
 (s.life=(s.life-dt));
@@ -2021,7 +2044,7 @@ if((((this.Grid[x][y]!==0)||this.NearDoor(x,y))||((x<4)&&(y<4)))){return;}
 let p=this.Center(x,y);
 let mesh=K_Art.Mesh("urna",((b)=>{b.C(53).Prism(0,0.12,0,7,0.16,0.27,0.24,0).Prism(0,0.36,0,7,0.27,0.13,0.24,0).C(19).Prism(0,0.52,0,7,0.13,0.18,0.1,0);
 return;}));
-$b.List_Add(this.Urns,(()=>{const $o53=new K_Urn();($o53.pos=p.$c());($o53.view=K_Art.Part("Urna",this.Root,mesh,p,true).transform);return $o53})());}
+$b.List_Add(this.Urns,(()=>{const $o52=new K_Urn();($o52.pos=p.$c());($o52.view=K_Art.Part("Urna",this.Root,mesh,p,true).transform);return $o52})());}
 AddDoors(list){let spots=[new U.Vector3(this.Center(Math.trunc(this.W/4),0).x,0,(this.H/2)),new U.Vector3(this.Center(((this.W-1)-Math.trunc(this.W/4)),0).x,0,(this.H/2)),new U.Vector3((this.W/2),0,this.Center(0,Math.trunc(this.H/2)).z)];
 if((list.length===1)){(spots[0]=new U.Vector3(0,0,(this.H/2)));}
 let gateMesh=K_Art.Mesh("brama",((b)=>{b.C(4);
@@ -2042,7 +2065,7 @@ let glow=K_Art.Part("Światło",holder,K_Art.Mesh("drzwiglow",((b)=>{b.C(45).Fla
 return;})),new U.Vector3(0,0.09,0),false);
 (glow.sharedMaterials=[K_Art.Fade]);
 K_Art.Tint(glow,K_P.A(color,0));
-$b.List_Add(this.Doors,(()=>{const $o54=new K_Door();($o54.pos=U.Vector3.op_Addition(holder.localPosition,U.Vector3.op_Multiply((side?U.Vector3.left:U.Vector3.back),0.8)));($o54.data=list[i]);($o54.gate=gate.transform);($o54.glow=glow);return $o54})());}}
+$b.List_Add(this.Doors,(()=>{const $o53=new K_Door();($o53.pos=U.Vector3.op_Addition(holder.localPosition,U.Vector3.op_Multiply((side?U.Vector3.left:U.Vector3.back),0.8)));($o53.data=list[i]);($o53.gate=gate.transform);($o53.glow=glow);return $o53})());}}
 static ColorOf(d){switch(d.kind){case 6:{return 46;}
 case 2:{return 7;}
 case 3:{return 44;}
@@ -2770,7 +2793,7 @@ this.g.Fx.Bits(U.Vector3.op_Addition(this.Pos,U.Vector3.up),46,40,8,0.8,0.2,9,1)
 this.g.Cam.Shake(1);
 K_Sfx.Play("roar",1,1,0.08);
 this.g.Vibrate(80);
-this.g.Ui.Toast(((this.Def.name??"")+" wpada w szał!"),K_P.Colors[46]);
+this.g.Ui.Toast(K_Lang.F("{0} wpada w szał!",K_Lang.T(this.Def.name),"",""),K_P.Colors[46]);
 if((this.Dist(this.g.Player)<5)){(this.g.Player.Knock=U.Vector3.op_Multiply(this.To(this.g.Player).normalized,14));}}
 Slam(at,r,delay,shots){this.g.Hazards.Circle(at,r,delay,this,(()=>{this.g.Fx.Ring(at,r,46,0.35,0.18);
 this.g.Fx.Bits(at,1,18,6,0.45,0.13,9,1);
@@ -2968,7 +2991,7 @@ let dt=(((this.State===1)||(this.State===4))?real:0);
 if((this.stop>0)){(this.stop=(this.stop-real));
 (dt=(dt*0.04));}
 if((this.State===4)){(dt=(dt*0.45));}
-if(title){(($t55)=>$t55==null||$t55.dead?null:$t55.Tick(real,this.Fx))(this.Room);
+if(title){(($t54)=>$t54==null||$t54.dead?null:$t54.Tick(real,this.Fx))(this.Room);
 if((this.Player!==null)){(this.Player.Rig.Speed=0);
 this.Player.Rig.Tick(real,this.Player.Pos,this.Player.Facing);}
 this.Fx.Tick(real,this.Cam.Cam);
@@ -3038,7 +3061,7 @@ for(let i=0;(i<this.Enemies.length);(i++)){let e=this.Enemies[i];
 if((((e.Hittable&&!(e.Def.flying))&&!(e.Def.boss))&&this.OnSpikes(e.Pos))){this.Hurt(e,(16*this.StatusScale),4,U.Vector3.zero,0,3);}}}
 OnSpikes(p){let x,y;this.Room.ToCell(p,{get v(){return x},set v($){x=$}},{get v(){return y},set v($){y=$}});
 return (this.Room.Grid[x][y]===3);}
-After(t,a){$b.List_Add(this.timers,(()=>{const $o56=new K_Game_Timer();($o56.t=t);($o56.act=a);return $o56})());}
+After(t,a){$b.List_Add(this.timers,(()=>{const $o55=new K_Game_Timer();($o55.t=t);($o55.act=a);return $o55})());}
 HitStop(t){(this.stop=U.Mathf.Max(this.stop,t));}
 Vibrate(ms){if(!(K_Save.Meta.vibration)){return;}}
 TakeToken(e){if((e.Def.boss||$b.List_Contains(this.tokens,e))){return true;}
@@ -3199,8 +3222,8 @@ ShowTitle(){this.ClearRoom();
 (this.State=0);
 (this.rng=new U.SysRandom(7));
 (this.Room=new K_Room(this.world,this.rng,0,3));
-let demo=(()=>{const $o57=new K_RunData();($o57.weapon=K_Save.Meta.weapon);return $o57})();
-(($t58)=>$t58==null||$t58.dead?null:$t58.Destroy())(this.Player);
+let demo=(()=>{const $o56=new K_RunData();($o56.weapon=K_Save.Meta.weapon);return $o56})();
+(($t57)=>$t57==null||$t57.dead?null:$t57.Destroy())(this.Player);
 (this.Player=new K_Player(this,this.world,demo));
 (this.Player.Pos=U.Vector3.zero);
 (this.Player.Facing=U.Quaternion.rot(U.Quaternion.Euler(0,200,0),U.Vector3.forward));
@@ -3212,15 +3235,15 @@ this.Ui.ShowTitle();}
 PreviewWeapon(){if((this.State===0)){let p=this.Player.Pos.$c();
 let f=this.Player.Facing.$c();
 this.Player.Destroy();
-(this.Player=(()=>{const $o60=new K_Player(this,this.world,(()=>{const $o59=new K_RunData();($o59.weapon=K_Save.Meta.weapon);return $o59})());($o60.Pos=p.$c());($o60.Facing=f.$c());return $o60})());}}
+(this.Player=(()=>{const $o59=new K_Player(this,this.world,(()=>{const $o58=new K_RunData();($o58.weapon=K_Save.Meta.weapon);return $o58})());($o59.Pos=p.$c());($o59.Facing=f.$c());return $o59})());}}
 NewRun(){let m=K_Save.Meta;
 (m.runs++);
 if(!(m.weapons[m.weapon])){(m.weapon=0);}
-(K_Save.Run=(()=>{const $o61=new K_RunData();($o61.active=true);($o61.seed=($b.Environment_TickCount()&2147483647));($o61.weapon=m.weapon);($o61.curse=U.Mathf.Min(m.curse,m.maxCurse));($o61.potions=(2+m.upgrades[3]));($o61.rerolls=(1+m.upgrades[4]));($o61.gold=(40*m.upgrades[5]));($o61.revives=m.upgrades[6]);($o61.room=(()=>{const $o62=new K_DoorData();($o62.kind=0);($o62.reward=1);($o62.school=6);return $o62})());return $o61})());
+(K_Save.Run=(()=>{const $o60=new K_RunData();($o60.active=true);($o60.seed=($b.Environment_TickCount()&2147483647));($o60.weapon=m.weapon);($o60.curse=U.Mathf.Min(m.curse,m.maxCurse));($o60.potions=(2+m.upgrades[3]));($o60.rerolls=(1+m.upgrades[4]));($o60.gold=(40*m.upgrades[5]));($o60.revives=m.upgrades[6]);($o60.room=(()=>{const $o61=new K_DoorData();($o61.kind=0);($o61.reward=1);($o61.school=6);return $o61})());return $o60})());
 K_Save.WriteMeta();
 this.Fade(((r)=>(...a)=>r.StartRun(...a))(this));}
 ContinueRun(){this.Fade(((r)=>(...a)=>r.StartRun(...a))(this));}
-StartRun(){(($t63)=>$t63==null||$t63.dead?null:$t63.Destroy())(this.Player);
+StartRun(){(($t62)=>$t62==null||$t62.dead?null:$t62.Destroy())(this.Player);
 (this.Player=new K_Player(this,this.world,this.Run));
 this.EnterRoom();}
 Fade(a){if((this.transition!==null)){return;}
@@ -3235,7 +3258,7 @@ $b.List_Clear(this.timers);
 $b.List_Clear(this.tokens);
 this.Hazards.Clear(false);
 this.Fx.Clear();
-(($t64)=>$t64==null||$t64.dead?null:$t64.Destroy())(this.Room);
+(($t63)=>$t63==null||$t63.dead?null:$t63.Destroy())(this.Room);
 (this.Room=null);
 (this.near=null);}
 EnterRoom(){(this.Run.hp=this.Player.Hp);
@@ -3275,7 +3298,7 @@ if((this.waveGap<=0)){this.SpawnWave();
 if((this.waveGap<=0)){this.ClearedRoom();}}}}
 Goal(){let n=0;
 for(const e of this.Enemies){if(e.Alive){(n++);}}
-return (this.Cleared?((this.Room.Doors.length>0)?"Wybierz drzwi":""):((this.Run.room.kind===6)?"":((((("Fala "+U.Mathf.Max(1,this.wave))+"/")+this.waves)+"  Wrogowie: ")+n)));}
+return (this.Cleared?((this.Room.Doors.length>0)?"Wybierz drzwi":""):((this.Run.room.kind===6)?"":K_Lang.F("Fala {0}/{1}  Wrogowie: {2}",$b.Int32_ToString(U.Mathf.Max(1,this.wave)),$b.Int32_ToString(this.waves),$b.Int32_ToString(n))));}
 SpawnWave(){let hp=K_Balance.EnemyHp(this.Run.Depth,this.Run.curse),dm=K_Balance.EnemyDamage(this.Run.Depth,this.Run.curse);
 let kind=this.Run.room.kind;
 if((kind===6)){$b.List_Add(this.Enemies,new K_Boss(this,this.world,K_Bestiary.Bosses[this.Run.act],new U.Vector3(1.5,0,1.5),hp,dm));
@@ -3339,25 +3362,25 @@ this.DropGear(this.Room.NearestFloor(new U.Vector3(2,0,(-1))),2);
 return;}));}
 RollDoors(){let list=[];
 let next=(this.Run.step+1);
-if((this.Run.step===6)){if((this.Run.act<2)){$b.List_Add(list,(()=>{const $o65=new K_DoorData();($o65.kind=0);($o65.reward=1);($o65.school=6);return $o65})());}
+if((this.Run.step===6)){if((this.Run.act<2)){$b.List_Add(list,(()=>{const $o64=new K_DoorData();($o64.kind=0);($o64.reward=1);($o64.school=6);return $o64})());}
 return list;}
-if((next===6)){$b.List_Add(list,(()=>{const $o66=new K_DoorData();($o66.kind=6);return $o66})());
+if((next===6)){$b.List_Add(list,(()=>{const $o65=new K_DoorData();($o65.kind=6);return $o65})());
 return list;}
-if((next===5)){$b.List_Add(list,(()=>{const $o67=new K_DoorData();($o67.kind=3);return $o67})());
-$b.List_Add(list,(()=>{const $o68=new K_DoorData();($o68.kind=2);return $o68})());
+if((next===5)){$b.List_Add(list,(()=>{const $o66=new K_DoorData();($o66.kind=3);return $o66})());
+$b.List_Add(list,(()=>{const $o67=new K_DoorData();($o67.kind=2);return $o67})());
 $b.List_Add(list,this.Fight((($b.Random_Next(this.rng,2)===0)?1:0),list));
 return list;}
 let n=(2+$b.Random_Next(this.rng,2));
 let special=false;
 for(let i=0;(i<n);(i++)){let r=$b.Random_Next(this.rng,100);
 if(((!(special)&&(next>=2))&&(r<34))){(special=true);
-$b.List_Add(list,(()=>{const $o69=new K_DoorData();($o69.kind=((r<10)?2:((r<20)?5:((r<27)?4:3))));return $o69})());}else {$b.List_Add(list,this.Fight((((next>=2)&&(r>76))?1:0),list));}}
-if((((next===1)&&(this.Run.act===0))&&(this.Run.spell===0))){((list[0]=(()=>{const $o70=new K_DoorData();($o70.kind=0);($o70.reward=5);return $o70})()));}
+$b.List_Add(list,(()=>{const $o68=new K_DoorData();($o68.kind=((r<10)?2:((r<20)?5:((r<27)?4:3))));return $o68})());}else {$b.List_Add(list,this.Fight((((next>=2)&&(r>76))?1:0),list));}}
+if((((next===1)&&(this.Run.act===0))&&(this.Run.spell===0))){((list[0]=(()=>{const $o69=new K_DoorData();($o69.kind=0);($o69.reward=5);return $o69})()));}
 return list;}
 Fight(kind,taken){for(let i=0;;(i++)){let r=$b.Random_Next(this.rng,100);
 let reward=((r<54)?1:((r<64)?2:((r<76)?3:((r<85)?4:((r<92)?5:((r<96)?7:6))))));
 if((((kind===1)&&(reward!==1))&&(reward!==3))){(reward=1);}
-let d=(()=>{const $o71=new K_DoorData();($o71.kind=kind);($o71.reward=reward);($o71.school=((reward===1)?$b.Random_Next(this.rng,6):0));return $o71})();
+let d=(()=>{const $o70=new K_DoorData();($o70.kind=kind);($o70.reward=reward);($o70.school=((reward===1)?$b.Random_Next(this.rng,6):0));return $o70})();
 if(((i>12)||!($b.List_Exists(taken,((x)=>{return ((x.reward===d.reward)&&(x.school===d.school));}))))){return d;}}}
 Doors(){if(!(this.Cleared)){return;}
 for(const d of this.Room.Doors){if((((d.open&&(d.slide>=0.9))&&(K_Actor.Flat(U.Vector3.op_Subtraction(d.pos,this.Player.Pos)).magnitude<0.95))&&(this.transition===null))){this.Hazards.Clear(true);
@@ -3369,7 +3392,7 @@ K_Sfx.Play("door",1,1,0.08);
 this.Fade(((r)=>(...a)=>r.EnterRoom(...a))(this));
 return;}}}
 IconView(mesh,b){return K_Art.Part("Przedmiot",this.Room.Root,K_Art.Mesh(mesh,b),U.Vector3.zero,true).transform;}
-AddProp(p,label,view,use,price,icon,tint,caption,bob){let pr=(()=>{const $o72=new K_Prop();($o72.pos=p.$c());($o72.label=label);($o72.view=view);($o72.use=use);($o72.price=price);($o72.icon=icon);($o72.tint=(tint??U.Color.white));($o72.caption=caption);($o72.bob=bob);return $o72})();
+AddProp(p,label,view,use,price,icon,tint,caption,bob){let pr=(()=>{const $o71=new K_Prop();($o71.pos=p.$c());($o71.label=label);($o71.view=view);($o71.use=use);($o71.price=price);($o71.icon=icon);($o71.tint=(tint??U.Color.white));($o71.caption=caption);($o71.bob=bob);return $o71})();
 (view.localPosition=p.$c());
 $b.List_Add(this.Room.Props,pr);
 return pr;}
@@ -3381,14 +3404,14 @@ let pr=null;
 switch(r){case 1:{{let sc=U.Mathf.Clamp(school,0,6);
 let col=((sc===6)?7:K_Boons.SchoolColor[sc]);
 (pr=this.AddProp(p,"Weź dar",this.Gem(col),((x)=>{this.OfferBoons(sc,(good?1:0),x,0);
-return;}),0,((sc===6)?"ult":K_Boons.SchoolIcon[sc]),K_P.Colors[col],((sc===6)?"Dar mocy":("Dar: "+(K_Boons.SchoolName[sc]??""))),0.12));
+return;}),0,((sc===6)?"ult":K_Boons.SchoolIcon[sc]),K_P.Colors[col],((sc===6)?"Dar mocy":K_Lang.F("Dar: {0}",K_Lang.T(K_Boons.SchoolName[sc]),"","")),0.12));
 break;}}
 case 2:{this.Hazards.Drop(p,0,U.Mathf.RoundToInt((K_Balance.GoldReward(this.Run.Depth)*(1+this.Player.Stats.get_Stat(18)))),14);
 break;}
 case 3:{this.DropGear(p,(good?2:1));
 break;}
 case 4:{(pr=this.AddProp(p,"Weź",this.IconView("sercemax",((b)=>{b.Glow(true).C(41).Ball(0,0,0,0.26,8,1.2);
-return;})),((x)=>{$b.List_Add(this.Run.boons,(()=>{const $o73=new K_OwnedBoon();($o73.id="b_hp");($o73.power=1);($o73.count=1);return $o73})());
+return;})),((x)=>{$b.List_Add(this.Run.boons,(()=>{const $o72=new K_OwnedBoon();($o72.id="b_hp");($o72.power=1);($o72.count=1);return $o72})());
 this.MergeBoons();
 this.Player.Refresh();
 this.Player.Heal(20,false);
@@ -3420,7 +3443,7 @@ PlaceGear(gear,p,price){let col=K_Boons.RarityColor[gear.rarity].$c();
 let pc=((gear.rarity===0)?3:((gear.rarity===1)?36:((gear.rarity===2)?43:7)));
 this.AddProp(p,((price>0)?"Obejrzyj":"Podnieś"),this.IconView((("lup"+gear.slot)+pc),((b)=>{b.C(5).Box(0,0,0,0.42,0.3,0.32,0.85).C(7).Box(0,0,0.16,0.1,0.12,0.04,1).Glow(true).C(pc).Box(0,0.17,0,0.44,0.05,0.34,1);
 return;})),((x)=>{this.Ui.ShowGear(gear,x);
-return;}),price,K_Loot.SlotIcon[gear.slot],col,gear.name,0.12);}
+return;}),price,K_Loot.SlotIcon[gear.slot],col,K_Lang.Gear(gear.name),0.12);}
 Used(p){(p.used=true);
 if(!$eq(p.view,null)){p.view.gameObject.SetActive(false);}
 (this.near=null);
@@ -3555,9 +3578,9 @@ Release(){(this.finger=(-2147483648));
 class K_TouchButton extends U.MonoBehaviour{
 constructor(){super();this.Down=null;this.Up=null;this.pulse=0;}
 OnPointerDown(e){(this.pulse=1);
-(($t74)=>$t74==null||$t74.dead?null:$t74())(this.Down);}
-OnPointerUp(e){(($t75)=>$t75==null||$t75.dead?null:$t75())(this.Up);}
-OnDisable(){(($t76)=>$t76==null||$t76.dead?null:$t76())(this.Up);}
+(($t73)=>$t73==null||$t73.dead?null:$t73())(this.Down);}
+OnPointerUp(e){(($t74)=>$t74==null||$t74.dead?null:$t74())(this.Up);}
+OnDisable(){(($t75)=>$t75==null||$t75.dead?null:$t75())(this.Up);}
 Update(){if((this.pulse<=0)){return;}
 (this.pulse=U.Mathf.Max(0,(this.pulse-(U.Time.unscaledDeltaTime*6))));
 (this.transform.localScale=U.Vector3.op_Multiply(U.Vector3.one,(1-(0.1*this.pulse))));}
@@ -3615,6 +3638,8 @@ K_InputHub.potion=0;
 K_InputHub.use=0;
 K_InputHub.Move=new U.Vector2();
 K_InputHub.Attack=false;
+K_Lang.map=null;
+K_Lang.Pairs=["KRYPTA","CRYPT OF","POPIOŁÓW","ASHES","Kontynuuj","Continue","Nowa wyprawa","New run","Ołtarz dusz","Soul altar","Ustawienia","Settings","{0} dusz     Wyprawy: {1}     Zwycięstwa: {2}","{0} souls     Runs: {1}     Wins: {2}","{0} dusz","{0} souls","Wybierz broń","Choose your weapon","Wybrana","Selected","Wybierz","Select","Klątwa {0}: brak","Curse {0}: none","Klątwa {0}: wrogowie +{1}, dusze +{2}%","Curse {0}: enemies +{1}, souls +{2}%","{0}% zdrowia i +{1}% obrażeń","{0}% health and +{1}% damage","Powrót","Back","Wyrusz","Set out","Ulepszenia zostają na zawsze","Upgrades are permanent","Poziom {0}/{1}","Level {0}/{1}","Maksimum","Maxed","Muzyka","Music","Efekty dźwiękowe","Sound effects","Wstrząsy ekranu","Screen shake","Jakość grafiki","Graphics quality","Niska","Low","Średnia","Medium","Wysoka","High","Wibracje","Vibration","Licznik klatek","FPS counter","Język","Language","Tak","Yes","Nie","No","Gotowe","Done","Miecz Popiołów","Ashen Sword","Zrównoważony. Trzy szybkie cięcia, ostatnie najmocniejsze.","Balanced. Three quick cuts, the last one hits hardest.","Wir ostrza","Bladestorm","Obracasz się i tniesz wszystko dookoła. Możesz się ruszać.","Spin and cut everything around you. You can move.","Topór Kata","Headsman's Axe","Powolny i potężny. Szerokie zamachy odrzucają grupy wrogów.","Slow and mighty. Wide swings knock back groups.","Trzęsienie","Earthshaker","Uderzasz w ziemię, ranisz i ogłuszasz wrogów wokół.","Slam the ground to hurt and stun nearby enemies.","Kły Nocy","Night Fangs","Bardzo szybkie, krótki zasięg. Świetne do krytyków i podpaleń.","Very fast, short reach. Great for crits and burns.","Taniec cieni","Shadow Dance","Przeskakujesz między wrogami, zadając 6 ciosów.","Leap between enemies and strike 6 times.","Kostur Zmierzchu","Dusk Staff","Walka na dystans. Trzeci strzał rozdziela się na trzy.","Ranged. Every third shot splits into three.","Meteor","Meteor","Zrzucasz meteor na najbliższą grupę wrogów.","Drop a meteor on the nearest group of enemies.","Brak zaklęcia","No spell","Ognista nova","Fire Nova","Wybuch ognia wokół ciebie. Zawsze podpala.","A burst of fire around you. Always ignites.","Lodowe kolce","Ice Spikes","Kolce rosną przed tobą i zamrażają wrogów.","Spikes erupt ahead of you and freeze enemies.","Łańcuch gromów","Chain Lightning","Piorun przeskakuje po 6 wrogach.","Lightning jumps between 6 enemies.","Krwawe ostrza","Blood Blades","Przez 7 sekund krążą wokół ciebie trzy ostrza.","Three blades circle you for 7 seconds.","Całun cienia","Shadow Shroud","2,5 sekundy nietykalności, a kolejny cios jest krytyczny.","Untouchable for 2.5 seconds, and your next hit is critical.","Kościana włócznia","Bone Lance","Przebija wszystkich wrogów w linii.","Pierces every enemy in a line.","Witalność","Vitality","+10 zdrowia","+10 health","Siła","Strength","+5% obrażeń","+5% damage","Hart","Fortitude","+3% redukcji obrażeń","+3% damage reduction","Alchemia","Alchemy","+1 mikstura na start","+1 starting potion","Los","Fate","+1 ponowne losowanie","+1 reroll","Sakwa","Purse","+40 złota na start","+40 starting gold","Drugie życie","Second life","Raz na wyprawę wstajesz z martwych","Once per run, rise from the dead","Fortuna","Fortune","+4% szansy na lepsze dary","+4% chance of better boons","zdrowia","health","obrażeń","damage","szybkości ataku","attack speed","szybkości ruchu","movement speed","szansy na trafienie krytyczne","critical chance","obrażeń krytycznych","critical damage","obrażeń zamienianych w zdrowie","of damage returned as health","redukcji obrażeń","damage reduction","zryw","dash","szybsze odnawianie zrywu","faster dash recharge","szybsze odnawianie umiejętności","faster skill recharge","obrażeń umiejętności","skill damage","szansy na podpalenie","chance to ignite","szansy na wychłodzenie","chance to chill","szansy na porażenie","chance to shock","szansy na krwawienie","chance to cause bleeding","siły podpaleń i krwawień","burn and bleed power","obrażeń oddawanych atakującym","damage dealt back to attackers","znajdowanego złota","gold found","zdobywanego gniewu","rage gained","szansy na unik","dodge chance","siły leczenia","healing power","szansy na lepsze dary","chance of better boons","zdrowia po każdym pokoju","health after every room","Ogień","Fire","Mróz","Frost","Burza","Storm","Krew","Blood","Cień","Shadow","Stal","Steel","Zwykły","Common","Rzadki","Rare","Epicki","Epic","Legendarny","Legendary","Żar w ostrzu","Ember Edge","Gorączka","Fever","Kowal popiołów","Ash Smith","Płonące kroki","Burning Steps","Zryw zostawia ogień zadający {0} obrażeń na sekundę","Dashing leaves fire that deals {0} damage per second","Zaraza płomieni","Plague of Flames","Podpalony wróg po śmierci podpala innych. {0}% szansy na każdego w pobliżu","Burning enemies ignite others on death. {0}% chance for each one nearby","Serce wulkanu","Volcano Heart","Zabici wrogowie wybuchają za {0} obrażeń","Slain enemies explode for {0} damage","Lodowaty dotyk","Icy Touch","Szronowy pancerz","Frost Armor","Zimna krew","Cold Blood","Oddech zimy","Winter's Breath","Zryw wychładza pobliskich wrogów i zadaje {0} obrażeń","Dashing chills nearby enemies and deals {0} damage","Tarcza z lodu","Ice Shield","Na początku pokoju dostajesz tarczę: {0} punktów","Start each room with a {0} point shield","Kruszenie","Shatter","Zamrożeni wrogowie dostają {0}% więcej obrażeń","Frozen enemies take {0}% more damage","Iskra","Spark","Tempo burzy","Storm Tempo","Wiatr w płaszczu","Wind in the Cloak","Piorunujący zryw","Thunder Dash","Zryw razi do 3 wrogów za {0} obrażeń","Dashing shocks up to 3 enemies for {0} damage","Rozgałęzienie","Forked Bolt","Porażenie przeskakuje na dodatkowych wrogów: {0}","Shock jumps to extra enemies: {0}","Echo gromu","Thunder Echo","Zaklęcie uderza drugi raz z {0}% mocy","Your spell strikes again at {0}% power","Głębokie rany","Deep Wounds","Pragnienie","Thirst","Żywotność","Vigor","Furia rannego","Wounded Fury","Poniżej połowy zdrowia zadajesz {0}% więcej obrażeń","Below half health you deal {0}% more damage","Danina","Tribute","Zabicie wroga leczy {0} zdrowia","Killing an enemy heals {0} health","Krwotok","Hemorrhage","Każde trafienie krytyczne wywołuje krwawienie","Every critical hit causes bleeding","Czuły punkt","Weak Spot","Okrucieństwo","Cruelty","Mgła","Mist","Pozostawiony cień","Shadow Left Behind","W miejscu zrywu po chwili wybucha cień: {0} obrażeń","A shadow explodes where you dashed from: {0} damage","Zasadzka","Ambush","{0}% więcej obrażeń wrogom z ponad 80% zdrowia","{0}% more damage to enemies above 80% health","Wyrok","Verdict","Zwykli wrogowie poniżej {0}% zdrowia giną od trafienia","Normal enemies below {0}% health die when hit","Ostrzenie","Whetstone","Bojowy szał","Battle Frenzy","Opatrunek","Bandage","Fala uderzeniowa","Shockwave","Ostatni cios serii wysyła falę za {0}% obrażeń","The last hit of a combo sends a wave for {0}% damage","Odwet","Retribution","Po otrzymaniu ciosu odpychasz wrogów i zadajesz {0} obrażeń","When hit, push enemies away and deal {0} damage","Taniec stali","Dance of Steel","Krążą wokół ciebie dwa ostrza zadające {0} obrażeń","Two blades circle you, dealing {0} damage","Lekki krok","Light Step","Rytm zabójcy","Killer's Rhythm","Każde trafienie w serii daje szansę na cios krytyczny. Przy serii 10: +{1}%","Each hit in a combo adds critical chance. At combo 10: +{1}%","Zbroja","Armor","Pierścień","Ring","Amulet","Amulet","Kolczuga","Chainmail","Napierśnik","Breastplate","Całun","Shroud","Karacena","Scale Mail","Sygnet","Signet","Obręcz","Band","Talizman","Talisman","Medalion","Medallion","zmarłych królów","of Dead Kings","nocnej straży","of the Night Watch","popiołu","of Ash","ostatniej świecy","of the Last Candle","zapomnianych","of the Forgotten","czarnego księżyca","of the Black Moon","milczących","of the Silent","głodnej ziemi","of the Hungry Earth","grabarza","of the Gravedigger","Skóra Leszego","Leshy's Hide","Pancerz Świtu","Dawn Plate","Łza Kata","Headsman's Tear","Pazur Wampira","Vampire's Claw","Chciwość","Greed","Serce Burzy","Heart of the Storm","Popielne Oko","Ashen Eye","Flakon Szału","Vial of Frenzy","Wieniec Umarłych","Wreath of the Dead","Po otrzymaniu ciosu zadajesz wokół {0} obrażeń","When hit, deal {0} damage around you","Tarcza {0} na początku pokoju","{0} point shield at the start of each room","Dobijasz zwykłych wrogów poniżej {0} zdrowia","Finish off normal enemies below {0} health","+10% obrażeń za każde 100 złota (do 40%)","+10% damage per 100 gold (up to 40%)","Zaklęcie uderza drugi raz z {0} mocy","Your spell strikes again at {0} power","Mikstura napełnia pasek gniewu","Potions fill your rage bar","Gniew leczy {0} zdrowia","Rage heals {0} of your health","Szkielet","Skeleton","Łucznik","Archer","Ghul","Ghoul","Kultysta","Cultist","Nosiciel zarazy","Plague Bearer","Rzeźnik","Butcher","Upiór","Wraith","Szaman kości","Bone Shaman","Ogar otchłani","Abyss Hound","Król Szkieletów","Skeleton King","Matka Krwi","Blood Mother","Władca Popiołów","Lord of Ashes","Szybki","Swift","Płonący","Burning","Wampiryczny","Vampiric","Opancerzony","Armored","Wybuchowy","Volatile","{0} wpada w szał!","{0} is enraged!","Wybierz dar","Choose a boon","Dar mocy: {0}","Boon of power: {0}","Cena: {0} zł. Masz {1}","Price: {0} g. You have {1}","Wzmacnia posiadany dar","Strengthens a boon you own","Nowy","New","Losuj ponownie ({0})","Reroll ({0})","Później","Later","Znalezisko  {0}","Found  {0}","Dotknij, aby założyć","Tap to equip","Teraz nosisz  {0}","Equipped  {0}","Dotknij, aby zachować","Tap to keep","Kup i załóż","Buy and equip","Załóż","Equip","Rozbij na {0} złota","Scrap for {0} gold","Zostaw","Leave it","Zaklęcie","Spell","Odnowienie: {0} s","Cooldown: {0} s","Znalezione","Found","Dotknij, aby poznać","Tap to learn","Znasz teraz","You know","Ognisko","Campfire","Wybierz jedno","Choose one","Nie masz jeszcze darów","You have no boons yet","Wzmocniono: {0}","Strengthened: {0}","Odpoczynek","Rest","Ogrzej się","Warm up","Odzyskaj 45% zdrowia","Recover 45% health","Hartowanie","Tempering","Wzmocnij dar","Strengthen a boon","Losowy posiadany dar staje się dużo silniejszy","A random boon you own becomes much stronger","Warzenie","Brewing","Zapas","Supplies","+2 mikstury","+2 potions","Ołtarz krwi","Blood altar","Zdrowie za moc","Health for power","Masz za mało zdrowia","Not enough health","Odbierz dar","Claim boon","Wielka ofiara","Great sacrifice","Pakt","Pact","Tracisz {0} zdrowia i wybierasz epicki dar","Lose {0} health and choose an epic boon","Mała ofiara","Small sacrifice","Tracisz {0} zdrowia i zyskujesz {1} dusz","Lose {0} health and gain {1} souls","Odejdź","Walk away","Pauza","Paused","Obrażenia +{0}%     Krytyk {1}%","Damage +{0}%     Crit {1}%","     Redukcja {0}%     Szybkość ataku +{1}%","     Reduction {0}%     Attack speed +{1}%","{0}: brak","{0}: none","Nie masz jeszcze darów. Zdobędziesz je po pokonaniu wrogów.","You have no boons yet. Defeat enemies to earn them.","Dary {0}/{1}","Boons {0}/{1}","Wznów","Resume","Zakończ","End run","Zapis gry powstaje przy wejściu do każdego pokoju.","The game saves whenever you enter a room.","Zakończyć wyprawę?","End this run?","Stracisz dary, złoto i ekwipunek. Zdobyte dusze zostaną.","You will lose boons, gold and gear. Souls you earned stay.","Wróć","Go back","ZWYCIĘSTWO","VICTORY","POLEGŁEŚ","YOU DIED","Władca Popiołów upadł. Odblokowano wyższą klątwę.","The Lord of Ashes has fallen. A higher curse is unlocked.","{0}, pokój {1} z {2}","{0}, room {1} of {2}","Czas","Time","Pokonani wrogowie","Enemies slain","Zebrane dary","Boons collected","Zdobyte dusze","Souls earned","Jeszcze raz","Play again","Krypta","The Crypt","Krwawe Katakumby","Blood Catacombs","Otchłań","The Abyss","Akt I","Act I","Akt II","Act II","Akt III","Act III","Strażnik aktu","Guardian of the act","Wybierz drzwi","Choose a door","Fala {0}/{1}  Wrogowie: {2}","Wave {0}/{1}  Enemies: {2}","Seria {0}","Combo {0}","{0} zł.","{0} g","Kupiec","Merchant","Skarb","Treasure","Elita: {0}","Elite: {0}","Następny akt","Next act","Złoto","Gold","Ekwipunek","Gear","Zdrowie","Health","Dusze","Souls","Mikstura","Potion","Weź dar","Take boon","Dar mocy","Boon of power","Dar: {0}","Boon: {0}","Weź","Take","+18 maks. zdrowia","+18 max health","Obejrzyj","Inspect","Podnieś","Pick up","Kup dar","Buy boon","Kup","Buy","Leczenie 35%","Heal 35%","Odpocznij","Rest","Otwórz","Open","Skrzynia","Chest","Złóż ofiarę","Make an offering","Gniew gotowy!","Rage ready!","GNIEW POPIOŁÓW","WRATH OF ASHES","Brak mikstur","No potions left","Masz pełne zdrowie","You are at full health","Unik","Dodge","DRUGIE ŻYCIE","SECOND LIFE","Za mało złota","Not enough gold","Przesuń lewy kciuk, aby biec","Slide your left thumb to run","Przytrzymaj duży przycisk, aby atakować","Hold the big button to attack","Zryw omija ciosy i przelatuje nad przepaścią","Dash to dodge hits and cross pits","Czerwone pola na podłodze to zapowiedź ataku","Red areas on the floor warn of an attack","WASD lub strzałki: bieg","WASD or arrow keys: run","Przytrzymaj J: atak. K: umiejętność, L: zaklęcie","Hold J: attack. K: skill, L: spell","Spacja: zryw, omija ciosy i przepaście","Space: dash through hits and over pits","Q: mikstura, E: użyj, I: gniew","Q: potion, E: use, I: rage"];
 K_Save.Meta=new K_MetaData();
 K_Save.Run=new K_RunData();
 K_Sfx.pool=null;
@@ -3635,4 +3660,4 @@ K_Ui.Dim=K_P.FromHex("A79F92");
 K_Ui.Gold=K_P.FromHex("F0B541");
 K_Ui.Line=K_P.FromHex("6E5C3C");
 K_Game.I=null;
-return {K_Actor,K_Boss,K_Enemy,K_Player,K_Rig,K_Art,K_CameraRig,K_Fx,K_Fx_Bit,K_Fx_Sweep,K_InputHub,K_MeshBuilder,K_P,K_OwnedBoon,K_Mod,K_Gear,K_DoorData,K_MetaData,K_RunData,K_Save,K_Sfx,K_Balance,K_BoonDef,K_Offer,K_Boons,K_EnemyDef,K_Bestiary,K_Affixes,K_Loot,K_Loot_Unique,K_StatInfo,K_StatSheet,K_Swing,K_WeaponDef,K_Weapons,K_SpellDef,K_Spells,K_MetaUpgrade,K_MetaShop,K_Game,K_Game_Timer,K_Ui,K_TouchStick,K_TouchButton,K_Ui_Num,K_Ui_Bar,K_Ui_Tag,K_Ui_Slot,K_Omen,K_Shot,K_Ground,K_Coin,K_Hazards,K_Door,K_Prop,K_Urn,K_Room};}
+return {K_Actor,K_Boss,K_Enemy,K_Player,K_Rig,K_Art,K_CameraRig,K_Fx,K_Fx_Bit,K_Fx_Sweep,K_InputHub,K_Lang,K_MeshBuilder,K_P,K_OwnedBoon,K_Mod,K_Gear,K_DoorData,K_MetaData,K_RunData,K_Save,K_Sfx,K_Balance,K_BoonDef,K_Offer,K_Boons,K_EnemyDef,K_Bestiary,K_Affixes,K_Loot,K_Loot_Unique,K_StatInfo,K_StatSheet,K_Swing,K_WeaponDef,K_Weapons,K_SpellDef,K_Spells,K_MetaUpgrade,K_MetaShop,K_Game,K_Game_Timer,K_Ui,K_TouchStick,K_TouchButton,K_Ui_Num,K_Ui_Bar,K_Ui_Tag,K_Ui_Slot,K_Omen,K_Shot,K_Ground,K_Coin,K_Hazards,K_Door,K_Prop,K_Urn,K_Room};}

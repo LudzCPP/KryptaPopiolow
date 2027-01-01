@@ -13,7 +13,7 @@ namespace Krypta
     /// <summary>Postęp stały: zostaje po śmierci.</summary>
     [Serializable] public class MetaData
     {
-        public int version = 1, souls, weapon, curse, maxCurse, runs, wins, bestDepth, kills, quality = 1;
+        public int version = 1, souls, weapon, curse, maxCurse, runs, wins, bestDepth, kills, quality = 1, lang;
         public int[] upgrades = new int[16];
         public bool[] weapons = new bool[8];
         public float music = 0.7f, sfx = 0.9f, shake = 1f;

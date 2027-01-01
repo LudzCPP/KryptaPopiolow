@@ -15,6 +15,7 @@ W tekstach gry i odpowiedziach nie używamy długich myślników.
 4. `Web/test/play.py`: opcjonalny test w Chromium (Playwright, `npm i three@0.187.0` w `Web`).
 
 ## Zasady
+- Gra jest po polsku i angielsku. W kodzie piszemy po polsku, a każdy nowy napis dopisujemy do tabeli `Pairs` w `Core/Lang.cs`. Napisy z liczbami składamy przez `Lang.F("... {0}", ...)`, nie przez dodawanie.
 - Użycie nowego API Unity wymaga dopisania go w `Web/sim/Fake.cs` i `Web/site/engine.js`.
 - Nowa ikona lub dźwięk: plik w `Assets/Resources`, a dla przeglądarki także `Web/site/icons.png` + `icons.json` albo `Web/site/audio/*.mp3`.
 - Dwa statyczne przeciążenia z tą samą nazwą i `Random.Range(int, int)` tłumacz obsługuje, pętle `goto` i LINQ nie.
@@ -23,4 +24,5 @@ W tekstach gry i odpowiedziach nie używamy długich myślników.
 ## Stan na 31.12.2026
 - Nie potwierdzono jeszcze uruchomienia w edytorze Unity ani na prawdziwym telefonie. Przeszły testy bota i przeglądarki.
 - Cel bota: bez ulepszeń rzadko wygrywa, z ulepszeniami coraz częściej. Bronie wyrównane 1.01.2027: bot 0.6 wygrywa 7-9% bez ulepszeń i 60-67% na poziomie 2 (150 wypraw na broń; 12 to za mało, żeby oceniać balans).
+- Klątwy z pełnymi ulepszeniami, średnio dla broni: poziom 3 ok. 65%, 6 ok. 39%, 10 ok. 10% wygranych bota.
 - Plany: Google Play, reklamy za nagrodę (drugie życie, podwojenie dusz), zakup usuwający reklamy.

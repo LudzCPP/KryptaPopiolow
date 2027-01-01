@@ -199,7 +199,7 @@ namespace Krypta
             if (c.kind == 0) { Run.gold += c.amount; Sfx.Play("coin", 0.35f, 1, 0.15f); }
             else if (c.kind == 1) Player.Heal(c.amount); else { Save.Meta.souls += c.amount; Run.soulsEarned += c.amount; Sfx.Play("soul", 0.5f); }
         }
-        void Souls(int n, Vector3 p) => Hazards.Drop(p, 2, Mathf.RoundToInt(n * (1 + 0.15f * Run.curse)), Mathf.Min(n, 6));
+        void Souls(int n, Vector3 p) => Hazards.Drop(p, 2, Mathf.RoundToInt(n * (1 + Balance.CurseSouls * Run.curse)), Mathf.Min(n, 6));
         public void Summon(EnemyDef d, Vector3 p) { var e = new Enemy(this, world, d, p, Affix.None, Balance.EnemyHp(Run.Depth, Run.curse) * 0.6f, Balance.EnemyDamage(Run.Depth, Run.curse)); e.Summoned = true; incoming.Add(e); }
 
         // ---------- Wyprawa ----------
@@ -244,7 +244,7 @@ namespace Krypta
             if (wave < waves) { if (alive <= (wave == 0 ? 0 : 1)) { waveGap -= dt; if (waveGap <= 0) { SpawnWave(); wave++; waveGap = 0.7f; } } }
             else if (alive == 0) { waveGap -= dt; if (waveGap <= 0) ClearedRoom(); }
         }
-        public string Goal() { int n = 0; foreach (var e in Enemies) if (e.Alive) n++; return Cleared ? (Room.Doors.Count > 0 ? "Wybierz drzwi" : "") : (RoomKind)Run.room.kind == RoomKind.Boss ? "" : "Fala " + Mathf.Max(1, wave) + "/" + waves + "  Wrogowie: " + n; }
+        public string Goal() { int n = 0; foreach (var e in Enemies) if (e.Alive) n++; return Cleared ? (Room.Doors.Count > 0 ? "Wybierz drzwi" : "") : (RoomKind)Run.room.kind == RoomKind.Boss ? "" : Lang.F("Fala {0}/{1}  Wrogowie: {2}", Mathf.Max(1, wave).ToString(), waves.ToString(), n.ToString()); }
 
         void SpawnWave()
         {
@@ -321,7 +321,7 @@ namespace Krypta
             var p = Room.NearestFloor(Vector3.zero); Fx.Ring(p, 2.5f, P.Gold, 0.5f); Prop pr = null;
             switch (r)
             {
-                case Reward.Boon: { var sc = (School)Mathf.Clamp(school, 0, (int)School.Count); int col = sc == School.Count ? P.Gold : Boons.SchoolColor[(int)sc]; pr = AddProp(p, "Weź dar", Gem(col), x => OfferBoons(sc, good ? Rarity.Rare : Rarity.Common, x), 0, sc == School.Count ? "ult" : Boons.SchoolIcon[(int)sc], P.Colors[col], sc == School.Count ? "Dar mocy" : "Dar: " + Boons.SchoolName[(int)sc]); break; }
+                case Reward.Boon: { var sc = (School)Mathf.Clamp(school, 0, (int)School.Count); int col = sc == School.Count ? P.Gold : Boons.SchoolColor[(int)sc]; pr = AddProp(p, "Weź dar", Gem(col), x => OfferBoons(sc, good ? Rarity.Rare : Rarity.Common, x), 0, sc == School.Count ? "ult" : Boons.SchoolIcon[(int)sc], P.Colors[col], sc == School.Count ? "Dar mocy" : Lang.F("Dar: {0}", Lang.T(Boons.SchoolName[(int)sc]))); break; }
                 case Reward.Gold: Hazards.Drop(p, 0, Mathf.RoundToInt(Balance.GoldReward(Run.Depth) * (1 + Player.Stats[Stat.GoldFind])), 14); break;
                 case Reward.Gear: DropGear(p, good ? 2 : 1); break;
                 case Reward.Heart: pr = AddProp(p, "Weź", IconView("sercemax", b => b.Glow(true).C(P.BloodHot).Ball(0, 0, 0, 0.26f, 8, 1.2f)), x => { Run.boons.Add(new OwnedBoon { id = "b_hp", power = 1f, count = 1 }); MergeBoons(); Player.Refresh(); Player.Heal(20); Used(x); }, 0, "heart", P.Colors[P.BloodHot], "+18 maks. zdrowia"); break;
@@ -337,7 +337,7 @@ namespace Krypta
         void PlaceGear(Gear gear, Vector3 p, int price)
         {
             var col = Boons.RarityColor[gear.rarity]; int pc = gear.rarity == 0 ? P.Steel : gear.rarity == 1 ? P.Ice : gear.rarity == 2 ? P.ShadeHot : P.Gold;
-            AddProp(p, price > 0 ? "Obejrzyj" : "Podnieś", IconView("lup" + gear.slot + pc, b => { b.C(P.Leather).Box(0, 0, 0, 0.42f, 0.3f, 0.32f, 0.85f).C(P.Gold).Box(0, 0, 0.16f, 0.1f, 0.12f, 0.04f).Glow(true).C(pc).Box(0, 0.17f, 0, 0.44f, 0.05f, 0.34f); }), x => Ui.ShowGear(gear, x), price, Loot.SlotIcon[gear.slot], col, gear.name);
+            AddProp(p, price > 0 ? "Obejrzyj" : "Podnieś", IconView("lup" + gear.slot + pc, b => { b.C(P.Leather).Box(0, 0, 0, 0.42f, 0.3f, 0.32f, 0.85f).C(P.Gold).Box(0, 0, 0.16f, 0.1f, 0.12f, 0.04f).Glow(true).C(pc).Box(0, 0.17f, 0, 0.44f, 0.05f, 0.34f); }), x => Ui.ShowGear(gear, x), price, Loot.SlotIcon[gear.slot], col, Lang.Gear(gear.name));
         }
 
         /// <summary>Oznacza rzecz jako zużytą i otwiera drzwi, jeśli była główną nagrodą.</summary>

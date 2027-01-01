@@ -19,10 +19,10 @@ namespace Krypta
 
         public static string Text(Stat s, float v)
         {
-            if (Flat(s)) return "+" + Mathf.RoundToInt(v) + " " + Names[(int)s];
+            if (Flat(s)) return "+" + Mathf.RoundToInt(v) + " " + Lang.T(Names[(int)s]);
             float p = v * 100;
             string sign = s == Stat.DashCooldown || s == Stat.SkillCooldown ? "" : "+";
-            return sign + (p < 9.95f && Mathf.Abs(p - Mathf.Round(p)) > 0.05f ? p.ToString("0.#").Replace('.', ',') : Mathf.RoundToInt(p).ToString()) + "% " + Names[(int)s];
+            return sign + (p < 9.95f && Mathf.Abs(p - Mathf.Round(p)) > 0.05f ? Lang.Dec(p.ToString("0.#")) : Mathf.RoundToInt(p).ToString()) + "% " + Lang.T(Names[(int)s]);
         }
     }
 

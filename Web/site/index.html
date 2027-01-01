@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Krypta Popiołów</title>
-<meta name="claude:search" content="Gra w przeglądarce: izometryczny roguelike hack'n'slash w klimacie mrocznego fantasy, po polsku. Gracz przechodzi losowe pokoje krypty, walczy z nieumarłymi i trzema bossami, zbiera dary, ekwipunek i dusze. Sterowanie dotykiem lub klawiaturą, ekran poziomy, podobne do Hades.">
+<meta name="claude:search" content="Gra w przeglądarce: izometryczny roguelike hack'n'slash w klimacie mrocznego fantasy, po polsku i po angielsku (Crypt of Ashes). Gracz przechodzi losowe pokoje krypty, walczy z nieumarłymi i trzema bossami, zbiera dary, ekwipunek i dusze. Sterowanie dotykiem lub klawiaturą, ekran poziomy, podobne do Hades.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@700&family=Cinzel:wght@700&display=swap">
@@ -19,10 +19,13 @@ html,body{margin:0;height:100%;background:#08070c;overflow:hidden;color-scheme:d
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="gl"></canvas><div id="vig"></div><div id="hurt"></div><canvas id="ui"></canvas><div id="load"><div>Krypta <b>Popiołów</b></div><div id="msg">Wczytywanie...</div></div></div>
+<div id="stage"><canvas id="gl"></canvas><div id="vig"></div><div id="hurt"></div><canvas id="ui"></canvas><div id="load"><div id="logo">Krypta <b>Popiołów</b></div><div id="msg">Wczytywanie...</div></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
 <script type="module">
+let lang = 0; try { lang = JSON.parse(localStorage.getItem('krypta/meta.json'))?.lang || 0; } catch { }
+const en = lang ? lang === 2 : !(navigator.language || '').toLowerCase().startsWith('pl'), tr = (pl, e) => en ? e : pl;
 const $ = id => document.getElementById(id), fail = m => { $('load').style.display = 'flex'; $('msg').textContent = m; };
+if (en) { document.documentElement.lang = 'en'; document.title = 'Crypt of Ashes'; $('logo').innerHTML = 'Crypt of <b>Ashes</b>'; $('msg').textContent = 'Loading...'; }
 try {
   const [E, G, icons] = await Promise.all([import('./engine.js'), import('./game.js'), fetch('icons.json').then(r => r.json())]);
   const img = new Image(); img.src = 'icons.png'; await img.decode();
@@ -48,13 +51,13 @@ try {
   const canvasRoot = game.gameObject.transform.kids.find(t => t.gameObject.name === 'Interfejs');
   function frame(now) {
     requestAnimationFrame(frame); if (window.kryptaStop) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (dt <= 0) return; U.Time.unscaledDeltaTime = dt; U.Time.unscaledTime += dt;
-    try { E.update(); E.render(game, W, H); E.drawUi(canvasRoot); $('hurt').style.opacity = game.Cam.hurt; } catch (err) { console.error(err); if (++bad > 30) { window.kryptaStop = true; fail('Coś się zepsuło. Odśwież stronę, a wyprawa wróci od ostatniego pokoju. (' + err.message + ')'); } }
+    try { E.update(); E.render(game, W, H); E.drawUi(canvasRoot); $('hurt').style.opacity = game.Cam.hurt; } catch (err) { console.error(err); if (++bad > 30) { window.kryptaStop = true; fail(tr('Coś się zepsuło. Odśwież stronę, a wyprawa wróci od ostatniego pokoju. (', 'Something broke. Reload the page and your run will resume from the last room. (') + err.message + ')'); } }
     E.keyboard.frame();
     // Słabszy telefon: po kilku sekundach poniżej 32 klatek obniżamy jakość raz.
     if (game.State === 1 && !document.hidden) { frames++; slow += dt; if (slow > 5) { if (frames / slow < 32 && K.K_Save.Meta.quality > 0) { K.K_Save.Meta.quality--; K.K_Game.ApplyQuality(); } frames = slow = 0; } }
   }
   requestAnimationFrame(frame);
-} catch (err) { console.error(err); fail('Nie udało się uruchomić gry: ' + (err?.message || err) + '. Potrzebna jest przeglądarka z WebGL 2.'); }
+} catch (err) { console.error(err); fail(tr('Nie udało się uruchomić gry: ', 'The game could not start: ') + (err?.message || err) + tr('. Potrzebna jest przeglądarka z WebGL 2.', '. A browser with WebGL 2 is required.')); }
 </script>
 </body>
 </html>

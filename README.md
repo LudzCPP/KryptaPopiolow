@@ -49,6 +49,7 @@ iPhone wymaga komputera Mac z Xcode.
 | układ pokoi | `World/Room.cs` |
 | przebieg wyprawy, nagrody, sklep | `Game.cs` |
 | menu i HUD | `UI/Screens.cs`, `UI/Ui.cs` |
+| teksty angielskie | `Core/Lang.cs` |
 
 Do testów: menu **Krypta > Dodaj 500 dusz** i **Usuń zapis gry**.
 

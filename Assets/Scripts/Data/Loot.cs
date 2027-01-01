@@ -31,15 +31,15 @@ namespace Krypta
             string p = Mathf.RoundToInt(v * 100) + "%", n = Mathf.RoundToInt(v).ToString();
             switch ((Perk)perk)
             {
-                case Perk.Revenge: return "Po otrzymaniu ciosu zadajesz wokół " + n + " obrażeń";
-                case Perk.Barrier: return "Tarcza " + n + " na początku pokoju";
-                case Perk.Execute: return "Dobijasz zwykłych wrogów poniżej " + p + " zdrowia";
-                case Perk.KillHeal: return "Zabicie wroga leczy " + v.ToString("0.#").Replace('.', ',') + " zdrowia";
-                case Perk.GoldPower: return "+10% obrażeń za każde 100 złota (do 40%)";
-                case Perk.SpellEcho: return "Zaklęcie uderza drugi raz z " + p + " mocy";
-                case Perk.KillExplode: return "Zabici wrogowie wybuchają za " + n + " obrażeń";
-                case Perk.PotionRage: return "Mikstura napełnia pasek gniewu";
-                case Perk.UltHeal: return "Gniew leczy " + p + " zdrowia";
+                case Perk.Revenge: return Lang.F("Po otrzymaniu ciosu zadajesz wokół {0} obrażeń", n);
+                case Perk.Barrier: return Lang.F("Tarcza {0} na początku pokoju", n);
+                case Perk.Execute: return Lang.F("Dobijasz zwykłych wrogów poniżej {0} zdrowia", p);
+                case Perk.KillHeal: return Lang.F("Zabicie wroga leczy {0} zdrowia", Lang.Dec(v.ToString("0.#")));
+                case Perk.GoldPower: return Lang.T("+10% obrażeń za każde 100 złota (do 40%)");
+                case Perk.SpellEcho: return Lang.F("Zaklęcie uderza drugi raz z {0} mocy", p);
+                case Perk.KillExplode: return Lang.F("Zabici wrogowie wybuchają za {0} obrażeń", n);
+                case Perk.PotionRage: return Lang.T("Mikstura napełnia pasek gniewu");
+                case Perk.UltHeal: return Lang.F("Gniew leczy {0} zdrowia", p);
                 default: return "";
             }
         }
