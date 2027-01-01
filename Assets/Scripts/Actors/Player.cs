@@ -168,14 +168,14 @@ namespace Krypta
                 case WeaponSkill.ShadowDance: danceLeft = 6; danceT = 0; Sfx.Play("shade"); if (g.Nearest(Pos, 8) == null) { danceLeft = 0; SkillReady = 0.5f; } break;
                 case WeaponSkill.Meteor:
                     var t = g.Densest(Pos, 10); var at = t != null ? t.Pos : Pos + Facing * 4; Rig.Pose = Pose.Cast; Rig.PoseT = 0.5f; Sfx.Play("cast");
-                    g.Hazards.Circle(at, 2.7f, 0.6f, this, () => { g.Fx.Ring(at, 3f, P.Fire); g.Fx.Bits(at, P.Fire, 30, 8, 0.7f, 0.2f); g.Cam.Shake(0.7f); g.Cam.Flash(at, P.Fire, 30); Sfx.Play("explode"); g.Vibrate(30); foreach (var e in g.Blast(at, 2.7f, 75, HitKind.Skill, 7)) e.Ignite(1); g.Hazards.Pool(at, 1.7f, 3f, 12, true, P.Fire); }, P.Fire, true);
+                    g.Hazards.Circle(at, 2.7f, 0.6f, this, () => { g.Fx.Ring(at, 3f, P.Fire); g.Fx.Bits(at, P.Fire, 30, 8, 0.7f, 0.2f); g.Cam.Shake(0.7f); g.Cam.Flash(at, P.Fire, 30); Sfx.Play("explode"); g.Vibrate(30); foreach (var e in g.Blast(at, 2.7f, 60, HitKind.Skill, 7)) e.Ignite(1); g.Hazards.Pool(at, 1.7f, 3f, 12, true, P.Fire); }, P.Fire, true);
                     for (int i = 0; i < 10; i++) g.Fx.Mote(at + new Vector3(i * 0.35f, i * 1.1f + 0.4f, 0), new Vector3(-1, -3, 0), P.Fire, 0.6f, 0.3f); break;
             }
         }
         void TickWhirl(float dt)
         {
             skillT -= dt; Rig.PoseT = 1.1f - skillT; skillTick -= dt; if (skillTick > 0) return; skillTick = 0.18f;
-            g.Fx.Slash(Pos, Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward, 2.7f, 240, P.FireHot, false, 0.8f); g.Strike(Pos, Facing, 2.7f, 360, 15, 2.5f, HitKind.Skill); g.BreakUrns(Pos, 2.6f); Sfx.Play("swing", 0.45f);
+            g.Fx.Slash(Pos, Quaternion.Euler(0, Random.Range(0, 360), 0) * Vector3.forward, 2.7f, 240, P.FireHot, false, 0.8f); g.Strike(Pos, Facing, 2.7f, 360, 20, 2.5f, HitKind.Skill); g.BreakUrns(Pos, 2.6f); Sfx.Play("swing", 0.45f);
         }
         void Dance(float dt)
         {
@@ -184,7 +184,7 @@ namespace Krypta
             var from = Pos; var d = Flat(Random.insideUnitSphere).normalized; if (d == Vector3.zero) d = Vector3.forward;
             var spot = e.Pos + d * (e.Radius + 0.7f); Pos = g.Room.OnFloor(spot) ? spot : g.Room.NearestFloor(e.Pos); Facing = To(e).normalized; if (Facing == Vector3.zero) Facing = d;
             g.Fx.Line(from + Vector3.up * 0.8f, Pos + Vector3.up * 0.8f, P.ShadeHot, 0.3f, 0.2f); g.Fx.Slash(Pos, Facing, 1.9f, 120, P.ShadeHot, danceLeft % 2 == 0);
-            Rig.Pose = Pose.Swing; Rig.PoseT = 0.6f; Rig.PoseHit = 0.4f; g.Hurt(e, 22, HitKind.Skill, Facing, 1); Sfx.Play("swing", 0.6f, 1.3f); if (danceLeft == 0) safe = 0.35f;
+            Rig.Pose = Pose.Swing; Rig.PoseT = 0.6f; Rig.PoseHit = 0.4f; g.Hurt(e, 25, HitKind.Skill, Facing, 1); Sfx.Play("swing", 0.6f, 1.3f); if (danceLeft == 0) safe = 0.35f;
         }
 
         void UseSpell()

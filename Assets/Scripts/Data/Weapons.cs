@@ -13,13 +13,13 @@ namespace Krypta
         public static readonly WeaponDef[] All =
         {
             new WeaponDef { id = "sword", name = "Miecz Popiołów", text = "Zrównoważony. Trzy szybkie cięcia, ostatnie najmocniejsze.", cost = 0, skill = WeaponSkill.Whirl, skillCooldown = 6.5f, skillName = "Wir ostrza", skillText = "Obracasz się i tniesz wszystko dookoła. Możesz się ruszać.",
-                combo = new[] { new Swing(0.36f, 0.12f, 2.2f, 130, 14, 3f), new Swing(0.36f, 0.12f, 2.2f, 130, 15, 3f, true), new Swing(0.5f, 0.2f, 2.6f, 170, 26, 7f) } },
+                combo = new[] { new Swing(0.36f, 0.12f, 2.5f, 130, 17, 3f), new Swing(0.36f, 0.12f, 2.5f, 130, 18, 3f, true), new Swing(0.5f, 0.2f, 2.9f, 170, 31, 7f) } },
             new WeaponDef { id = "axe", name = "Topór Kata", text = "Powolny i potężny. Szerokie zamachy odrzucają grupy wrogów.", cost = 60, skill = WeaponSkill.Quake, skillCooldown = 8f, skillName = "Trzęsienie", skillText = "Uderzasz w ziemię, ranisz i ogłuszasz wrogów wokół.",
-                combo = new[] { new Swing(0.6f, 0.26f, 2.7f, 170, 32, 8f), new Swing(0.72f, 0.34f, 2.9f, 220, 46, 11f, true) } },
+                combo = new[] { new Swing(0.6f, 0.26f, 2.7f, 170, 30, 8f), new Swing(0.72f, 0.34f, 2.9f, 220, 43, 11f, true) } },
             new WeaponDef { id = "daggers", name = "Kły Nocy", text = "Bardzo szybkie, krótki zasięg. Świetne do krytyków i podpaleń.", cost = 120, skill = WeaponSkill.ShadowDance, skillCooldown = 7f, skillName = "Taniec cieni", skillText = "Przeskakujesz między wrogami, zadając 6 ciosów.",
-                combo = new[] { new Swing(0.21f, 0.06f, 1.8f, 100, 8, 1.2f), new Swing(0.21f, 0.06f, 1.8f, 100, 8, 1.2f, true), new Swing(0.21f, 0.06f, 1.8f, 100, 9, 1.2f), new Swing(0.32f, 0.1f, 2.2f, 80, 19, 4f, true, true) } },
+                combo = new[] { new Swing(0.21f, 0.06f, 1.8f, 100, 10, 1.2f), new Swing(0.21f, 0.06f, 1.8f, 100, 10, 1.2f, true), new Swing(0.21f, 0.06f, 1.8f, 100, 11, 1.2f), new Swing(0.32f, 0.1f, 2.2f, 80, 24, 4f, true, true) } },
             new WeaponDef { id = "staff", name = "Kostur Zmierzchu", text = "Walka na dystans. Trzeci strzał rozdziela się na trzy.", cost = 200, skill = WeaponSkill.Meteor, skillCooldown = 7.5f, skillName = "Meteor", skillText = "Zrzucasz meteor na najbliższą grupę wrogów.", ranged = true,
-                combo = new[] { new Swing(0.4f, 0.13f, 9, 0, 13, 2f), new Swing(0.4f, 0.13f, 9, 0, 13, 2f, true), new Swing(0.52f, 0.18f, 9, 0, 13, 3f) } }
+                combo = new[] { new Swing(0.4f, 0.13f, 9, 0, 10, 2f), new Swing(0.4f, 0.13f, 9, 0, 10, 2f, true), new Swing(0.52f, 0.18f, 9, 0, 10, 3f) } }
         };
     }
 

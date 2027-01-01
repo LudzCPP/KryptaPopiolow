@@ -22,5 +22,5 @@ W tekstach gry i odpowiedziach nie używamy długich myślników.
 
 ## Stan na 31.12.2026
 - Nie potwierdzono jeszcze uruchomienia w edytorze Unity ani na prawdziwym telefonie. Przeszły testy bota i przeglądarki.
-- Cel bota: bez ulepszeń rzadko wygrywa, z ulepszeniami coraz częściej. Kostur wypada za mocno.
+- Cel bota: bez ulepszeń rzadko wygrywa, z ulepszeniami coraz częściej. Bronie wyrównane 1.01.2027: bot 0.6 wygrywa 7-9% bez ulepszeń i 60-67% na poziomie 2 (150 wypraw na broń; 12 to za mało, żeby oceniać balans).
 - Plany: Google Play, reklamy za nagrodę (drugie życie, podwojenie dusz), zakup usuwający reklamy.
