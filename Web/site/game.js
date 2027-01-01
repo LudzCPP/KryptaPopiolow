@@ -713,14 +713,20 @@ if(((K_Save.Meta.upgrades===null)||(K_Save.Meta.upgrades.length<16))){$b.Array_R
 if(((K_Save.Meta.weapons===null)||(K_Save.Meta.weapons.length<8))){$b.Array_Resize({get v(){return K_Save.Meta.weapons},set v($){K_Save.Meta.weapons=$}},8,()=>false);}
 (K_Save.Meta.weapons[0]=true);
 (K_Save.Meta.weapon=U.Mathf.Clamp(K_Save.Meta.weapon,0,(K_Weapons.All.length-1)));}
-static Read(T,file){try{let p=K_Save.PathOf(file);
-if($b.File_Exists(p)){let d=U.JsonUtility.FromJson(T,$b.File_ReadAllText(p));
-if((d!==null)){return d;}}}catch(e){U.Debug.LogWarning(((("Nie udało się wczytać "+(file??""))+": ")+($b.Exception_Message(e)??"")));}
-return new T();}
+static Read(T,file){let p=K_Save.PathOf(file),tmp=((p??"")+".tmp");
+let d=K_Save.TryRead(T,p);
+if((d!==null)){return d;}
+(d=K_Save.TryRead(T,tmp));
+if((d===null)){return new T();}
+try{K_Save.Swap(tmp,p);}catch(e){U.Debug.LogWarning(((("Nie udało się odtworzyć "+(file??""))+": ")+($b.Exception_Message(e)??"")));}
+return d;}
+static TryRead(T,path){try{if($b.File_Exists(path)){return U.JsonUtility.FromJson(T,$b.File_ReadAllText(path));}}catch(e){U.Debug.LogWarning(((("Nie udało się wczytać "+(path??""))+": ")+($b.Exception_Message(e)??"")));}
+return null;}
+static Swap(tmp,p){if($b.File_Exists(p)){$b.File_Delete(p);}
+$b.File_Move(tmp,p);}
 static Write(file,data){try{let p=K_Save.PathOf(file),tmp=((p??"")+".tmp");
 $b.File_WriteAllText(tmp,U.JsonUtility.ToJson(data));
-if($b.File_Exists(p)){$b.File_Delete(p);}
-$b.File_Move(tmp,p);}catch(e){U.Debug.LogWarning(((("Nie udało się zapisać "+(file??""))+": ")+($b.Exception_Message(e)??"")));}}
+K_Save.Swap(tmp,p);}catch(e){U.Debug.LogWarning(((("Nie udało się zapisać "+(file??""))+": ")+($b.Exception_Message(e)??"")));}}
 static WriteMeta(){K_Save.Write("meta.json",K_Save.Meta);}
 static WriteRun(){K_Save.Write("run.json",K_Save.Run);}
 static EndRun(){(K_Save.Run.active=false);

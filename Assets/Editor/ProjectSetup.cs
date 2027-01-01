@@ -118,7 +118,7 @@ namespace Krypta.EditorTools
         }
 
         [MenuItem("Krypta/Usuń zapis gry")]
-        public static void WipeSave() { foreach (var f in new[] { "meta.json", "run.json" }) { var p = Path.Combine(Application.persistentDataPath, f); if (File.Exists(p)) File.Delete(p); } Debug.Log("Zapis usunięty."); }
+        public static void WipeSave() { foreach (var f in new[] { "meta.json", "run.json", "meta.json.tmp", "run.json.tmp" }) { var p = Path.Combine(Application.persistentDataPath, f); if (File.Exists(p)) File.Delete(p); } Debug.Log("Zapis usunięty."); }
         [MenuItem("Krypta/Dodaj 500 dusz (test)")]
         public static void AddSouls() { Save.Load(); Save.Meta.souls += 500; Save.WriteMeta(); Debug.Log("Dodano 500 dusz."); }
     }

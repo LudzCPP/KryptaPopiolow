@@ -48,26 +48,34 @@ namespace Krypta
             Meta.weapon = Mathf.Clamp(Meta.weapon, 0, Weapons.All.Length - 1);
         }
 
-        static T Read<T>(string file) where T : new()
+        static T Read<T>(string file) where T : class, new()
         {
-            try
-            {
-                var p = PathOf(file);
-                if (File.Exists(p)) { var d = JsonUtility.FromJson<T>(File.ReadAllText(p)); if (d != null) return d; }
-            }
-            catch (Exception e) { Debug.LogWarning("Nie udało się wczytać " + file + ": " + e.Message); }
-            return new T();
+            string p = PathOf(file), tmp = p + ".tmp"; T d = TryRead<T>(p);
+            if (d != null) return d;
+            // Brak głównego pliku albo jest uszkodzony: gra mogła zostać przerwana w trakcie podmiany, więc odzyskujemy plik tymczasowy.
+            d = TryRead<T>(tmp);
+            if (d == null) return new T();
+            try { Swap(tmp, p); } catch (Exception e) { Debug.LogWarning("Nie udało się odtworzyć " + file + ": " + e.Message); }
+            return d;
         }
 
-        // Najpierw plik tymczasowy, potem podmiana: przerwany zapis nie zniszczy postępu.
+        static T TryRead<T>(string path) where T : class, new()
+        {
+            try { if (File.Exists(path)) return JsonUtility.FromJson<T>(File.ReadAllText(path)); }
+            catch (Exception e) { Debug.LogWarning("Nie udało się wczytać " + path + ": " + e.Message); }
+            return null;
+        }
+
+        static void Swap(string tmp, string p) { if (File.Exists(p)) File.Delete(p); File.Move(tmp, p); }
+
+        // Najpierw plik tymczasowy, potem podmiana. Gdy coś przerwie podmianę, Read odzyska plik tymczasowy.
         static void Write(string file, object data)
         {
             try
             {
                 string p = PathOf(file), tmp = p + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(data));
-                if (File.Exists(p)) File.Delete(p);
-                File.Move(tmp, p);
+                Swap(tmp, p);
             }
             catch (Exception e) { Debug.LogWarning("Nie udało się zapisać " + file + ": " + e.Message); }
         }
