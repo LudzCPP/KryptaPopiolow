@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Krypta Popiołów</title>
+<meta name="claude:search" content="Gra w przeglądarce: izometryczny roguelike hack'n'slash w klimacie mrocznego fantasy, po polsku. Gracz przechodzi losowe pokoje krypty, walczy z nieumarłymi i trzema bossami, zbiera dary, ekwipunek i dusze. Sterowanie dotykiem lub klawiaturą, ekran poziomy, podobne do Hades.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@700&family=Cinzel:wght@700&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#08070c;overflow:hidden;color-scheme:dark;overscroll-behavior:none}
+#stage{position:absolute;top:0;left:0;transform-origin:0 0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#vig,#hurt{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.55))}
+#hurt{opacity:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(196,30,58,.6))}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#08070c;color:#efe6d2;font:700 clamp(28px,7vmin,56px)/1.1 Cinzel,Georgia,serif;text-align:center}
+#load b{color:#f0b541;font-weight:700}
+#msg{font:700 17px/1.4 "Alegreya Sans",system-ui,sans-serif;color:#a79f92;max-width:30em;padding:0 20px}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas><div id="vig"></div><div id="hurt"></div><canvas id="ui"></canvas><div id="load"><div>Krypta <b>Popiołów</b></div><div id="msg">Wczytywanie...</div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module">
+const $ = id => document.getElementById(id), fail = m => { $('load').style.display = 'flex'; $('msg').textContent = m; };
+try {
+  const [E, G, icons] = await Promise.all([import('./engine.js'), import('./game.js'), fetch('icons.json').then(r => r.json())]);
+  const img = new Image(); img.src = 'icons.png'; await img.decode();
+  await Promise.race([Promise.all([document.fonts.load('700 20px Cinzel', 'Łą'), document.fonts.load('700 20px "Alegreya Sans"', 'Łą')]), new Promise(r => setTimeout(r, 4000))]).catch(() => { });
+  const stage = $('stage'), ui = $('ui'), U = E.U; let turned = false, W = 0, H = 0;
+  E.setAtlas(img, icons.map); E.audio.names = icons.audio; E.initRender($('gl'));
+  // Telefon trzymany pionowo: obracamy całą scenę, żeby gra zawsze była pozioma.
+  function layout() {
+    const w = innerWidth, h = innerHeight; turned = h > w * 1.05; const nw = turned ? h : w, nh = turned ? w : h; if (nw === W && nh === H) return; W = nw; H = nh;
+    stage.style.width = W + 'px'; stage.style.height = H + 'px'; stage.style.transform = turned ? `translateX(${w}px) rotate(90deg)` : 'none';
+    const d = Math.min(devicePixelRatio || 1, 2); ui.width = Math.round(W * d); ui.height = Math.round(H * d); U.Screen.width = W; U.Screen.height = H; U.Screen.k = Math.min(W / 1920, H / 1080); const side = W / H > 1.9 ? W * .03 : 0; U.Screen.safeArea = new U.Rect(side, 0, W - side * 2, H); E.setUi(ui, d);
+  }
+  layout(); addEventListener('resize', layout);
+  const K = G.load(U, E.$b, E.$eq, E.$as, E.$throw); K.K_Game.Boot(); const game = K.K_Game.I; E.setQuality(() => K.K_Save.Meta.quality); window.krypta = { game, K, E };
+  const at = e => turned ? [e.clientY, H - (innerWidth - e.clientX)] : [e.clientX, H - e.clientY];
+  stage.addEventListener('pointerdown', e => { e.preventDefault(); window.focus(); try { stage.setPointerCapture(e.pointerId); } catch { } E.audio.start(); E.pointer.down(e.pointerId, ...at(e)); });
+  stage.addEventListener('pointermove', e => { for (const q of [e]) E.pointer.move(q.pointerId, ...at(q)); });
+  stage.addEventListener('pointerup', e => { E.audio.start(); E.pointer.up(e.pointerId, ...at(e), false); }); stage.addEventListener('pointercancel', e => E.pointer.up(e.pointerId, ...at(e), true));
+  for (const n of ['touchstart', 'touchmove', 'contextmenu', 'gesturestart']) stage.addEventListener(n, e => e.preventDefault(), { passive: false });
+  addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey) return; E.audio.start(); if (E.keyboard.set(e.code, true, e.repeat)) e.preventDefault(); }); addEventListener('keyup', e => E.keyboard.set(e.code, false)); addEventListener('blur', () => E.keyboard.clear());
+  document.addEventListener('visibilitychange', () => { E.audio.pause(document.hidden); if (document.hidden) game.OnApplicationPause(true); });
+  let last = performance.now(), bad = 0, slow = 0, frames = 0; $('load').style.display = 'none';
+  const canvasRoot = game.gameObject.transform.kids.find(t => t.gameObject.name === 'Interfejs');
+  function frame(now) {
+    requestAnimationFrame(frame); if (window.kryptaStop) return; const dt = Math.min(.1, (now - last) / 1000); last = now; if (dt <= 0) return; U.Time.unscaledDeltaTime = dt; U.Time.unscaledTime += dt;
+    try { E.update(); E.render(game, W, H); E.drawUi(canvasRoot); $('hurt').style.opacity = game.Cam.hurt; } catch (err) { console.error(err); if (++bad > 30) { window.kryptaStop = true; fail('Coś się zepsuło. Odśwież stronę, a wyprawa wróci od ostatniego pokoju. (' + err.message + ')'); } }
+    E.keyboard.frame();
+    // Słabszy telefon: po kilku sekundach poniżej 32 klatek obniżamy jakość raz.
+    if (game.State === 1 && !document.hidden) { frames++; slow += dt; if (slow > 5) { if (frames / slow < 32 && K.K_Save.Meta.quality > 0) { K.K_Save.Meta.quality--; K.K_Game.ApplyQuality(); } frames = slow = 0; } }
+  }
+  requestAnimationFrame(frame);
+} catch (err) { console.error(err); fail('Nie udało się uruchomić gry: ' + (err?.message || err) + '. Potrzebna jest przeglądarka z WebGL 2.'); }
+</script>
+</body>
+</html>
